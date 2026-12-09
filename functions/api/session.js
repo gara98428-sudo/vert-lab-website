@@ -24,6 +24,8 @@ export async function onRequestGet(context) {
       days: parseInt(md.days || '3', 10), equipment: md.equipment,
       limiter: md.limiter || null, jumpLevel: md.jump_level, goals: md.goals || '',
       addStrength: md.add_strength === '1', addNutrition: md.add_nutrition === '1',
+      pain: md.pain || 'No',
+      date: s.created ? new Date(s.created * 1000).toISOString().slice(0, 10) : undefined,
     };
     const name = (s.customer_details && s.customer_details.name) || md.name || '';
     return Response.json({ ok: true, paid: true, name, programmeData: encodeInputs(inputs) });

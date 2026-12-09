@@ -8,7 +8,7 @@
   var quiz = VERTLAB.loadQuiz();
   var params = VERTLAB.params();
   var filled = false;
-  ['position', 'ageBand', 'days', 'equipment', 'jumpLevel'].forEach(function (k) {
+  ['position', 'ageBand', 'days', 'equipment', 'jumpLevel', 'pain'].forEach(function (k) {
     var v = quiz[k] || params[k];
     if (v && $(k)) { $(k).value = v; filled = true; }
   });
@@ -39,11 +39,12 @@
       name: name, position: $('position').value, ageBand: $('ageBand').value,
       days: parseInt($('days').value, 10), equipment: $('equipment').value,
       jumpLevel: $('jumpLevel').value, limiter: $('limiter').value || null,
+      pain: $('pain').value,
       goals: $('goals').value.trim(), addStrength: $('addStrength').checked,
       addNutrition: $('addNutrition').checked,
       promoCode: $('promoCode').value.trim()
     };
-    VERTLAB.saveQuiz({ position: payload.position, ageBand: payload.ageBand, days: String(payload.days), equipment: payload.equipment, jumpLevel: payload.jumpLevel });
+    VERTLAB.saveQuiz({ position: payload.position, ageBand: payload.ageBand, days: String(payload.days), equipment: payload.equipment, jumpLevel: payload.jumpLevel, pain: payload.pain });
     $('payBtn').disabled = true;
     $('payBtn').textContent = 'Starting secure checkout…';
     $('payNote').textContent = '';

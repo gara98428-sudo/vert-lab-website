@@ -15,6 +15,7 @@ const NUTRITION_PENCE = 600;
 const GOAT_PENCE = 30; // Stripe GBP minimum — never go below this.
 const TEST_PROMO_CODE = 'GOAT';
 const VALID_LIMITERS = ['Strength', 'Power', 'Mechanics', 'Recovery', null];
+const VALID_PAINS = ['No', 'Knees', 'Ankles', 'Back', 'Other'];
 
 export async function onRequestPost(context) {
   const { request, env } = context;
@@ -29,6 +30,9 @@ export async function onRequestPost(context) {
   }
   if (!VALID_LIMITERS.includes(body.limiter === undefined ? null : body.limiter) && body.limiter) {
     return Response.json({ ok: false, error: 'Invalid limiter.' }, { status: 400 });
+  }
+  if (body.pain !== undefined && body.pain !== null && !VALID_PAINS.includes(body.pain)) {
+    return Response.json({ ok: false, error: 'Invalid pain answer.' }, { status: 400 });
   }
 
   // Promo code: trimmed and uppercased server-side. A present-but-wrong
@@ -50,6 +54,7 @@ export async function onRequestPost(context) {
     name: inp.name, position: inp.position, age_band: inp.ageBand,
     days: String(inp.days), equipment: inp.equipment,
     limiter: inp.limiter || '', jump_level: inp.jumpLevel,
+    pain: inp.pain || 'No',
     goals: inp.goals.slice(0, 400),
     add_strength: inp.addStrength ? '1' : '0', add_nutrition: inp.addNutrition ? '1' : '0',
     promo_code: isGoat ? TEST_PROMO_CODE : '',

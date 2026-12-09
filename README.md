@@ -9,7 +9,8 @@ A clean replacement for the broken Lovable site. Plain HTML/CSS/JS + Cloudflare 
 - **Homepage** (`index.html`) — hero, what you get, how it works, pricing (£27 + add-ons), FAQ, footer with contact placeholder, honest refund wording.
 - **Free test** (`test.html` + `quiz.js`) — 6 questions, one per screen, progress bar, back button, email gate (first name + email; parent/guardian email if under 18; unticked marketing box). Result shown **instantly, client-side**.
 - **Builder** (`build.html` + `build.js`) — pre-fills from quiz answers, add-on tick-boxes with live totals (£27 / £33 / £39 / £45), starts Stripe Checkout.
-- **Programme** — generated deterministically from the buyer's answers (`functions/lib/programme.js`): 6 weeks, week-by-week progression, session templates per day count, sets/reps/rest, warm-up, landing cues, deload week 4, peak week 6, Nutrition Tracker section if bought, Strength add-on sessions if bought. No gym required; equipment-adapted.
+- **Programme** — generated deterministically from the buyer's answers (`functions/lib/programme.js`), in the sample personalised-plan format: cover (VERT LAB, BUILT TO ELEVATE., VERTICAL JUMP SYSTEM, PREPARED FOR [NAME], days | 30-50 min | Built from your answers | purchase date), per week "WEEK X OF 6 | FOCUS", a "This week:" line, a "WHAT WE CHANGED FOR YOU" box personalised from the buyer's own answers (pain swaps, volume, box cap, equipment, age, days, limiter — never inventing a pain not reported), session tables (Exercise | Sets x reps | Rest | Contacts H/L | Coaching focus, with session H+L totals and highlighted changed rows), STOP RULES tailored to the pain reported, and a footer on each week. Pain adaptations are applied in the exercise lists themselves, not just in the text: e.g. a knees programme has no drop jumps or maximal reactive jumps — step-down and stick (20 cm) instead, with jump volume cut by about a third. 6 weeks, deload week 4, peak week 6, Nutrition Tracker section if bought, Strength add-on sessions if bought. No gym required; equipment-adapted.
+- **Interactive session log** — on `programme.html` (new `programme-log.js`), every session has a log: Date, Box height / load, Quality (1-5), Notes, and a Done checkbox. Every change saves to `localStorage` on the buyer's device, keyed by programme, so it survives reloads and works offline in the browser; a "Clear my log" button wipes it. A prominent "Print / Save as PDF" button prints the programme with the filled-in log values (print CSS renders inputs as plain text). **Email cannot be interactive** (email clients strip JS), so the emailed programme is static HTML plus a clear link: "View your interactive programme and log it here".
 - **Payments** — Stripe Checkout via `functions/api/checkout.js` (total calculated server-side, never trusted from the client). Webhook `functions/api/stripe-webhook.js` verifies the Stripe signature (Web Crypto HMAC-SHA256), regenerates the programme from session metadata, and emails it via Resend.
 - **Success page** — confirms payment server-side via `functions/api/session.js` before showing the programme link. Never trusts the URL alone.
 
@@ -89,17 +90,18 @@ cp .dev.vars.example .dev.vars   # fill in TEST keys first; never commit .dev.va
 index.html  test.html  build.html  success.html  cancel.html
 programme.html  privacy.html  terms.html  refund.html
 admin.html  admin.js  # admin dashboard (noindex, not linked from nav/footer)
+programme-log.js  # interactive session log on programme.html (localStorage)
 styles.css  main.js  quiz.js  build.js  site-config.json
 wrangler.toml  .gitignore  .dev.vars.example
 functions/
   lib/programme.js   # programme generator + encode/decode inputs
   lib/email.js       # Resend helper (never throws)
   api/quiz.js        # best-effort lead save + free-fix email, always 200
-  api/checkout.js    # Stripe Checkout Session, server-side total (+ GOAT test code)
-  api/stripe-webhook.js  # signature verify + programme email
+  api/checkout.js    # Stripe Checkout Session, server-side total (+ GOAT test code), pain + country in metadata
+  api/stripe-webhook.js  # signature verify + programme email (pain + purchase date from session)
   api/programme.js   # GET ?data= → programme HTML
-  api/session.js     # GET ?session_id= → confirm payment
-  api/admin.js       # POST {password} → orders read live from Stripe
+  api/session.js     # GET ?session_id= → confirm payment (pain + purchase date from session)
+  api/admin/orders.js  # POST {password} → orders read live from Stripe
 ```
 
 ## [TO CONFIRM] — still needed from the user before launch

@@ -55,6 +55,9 @@ export async function onRequestPost(context) {
       days: parseInt(md.days || '3', 10), equipment: md.equipment,
       limiter: md.limiter || null, jumpLevel: md.jump_level, goals: md.goals || '',
       addStrength: md.add_strength === '1', addNutrition: md.add_nutrition === '1',
+      pain: md.pain || 'No',
+      // Cover date is the purchase date, not the day the link is opened.
+      date: full.created ? new Date(full.created * 1000).toISOString().slice(0, 10) : undefined,
     };
     const programme = generateProgramme(inputs);
     const siteUrl = (env.SITE_URL || 'https://vertlab.co.uk').replace(/\/$/, '');
@@ -62,7 +65,7 @@ export async function onRequestPost(context) {
     await sendEmail(env, {
       to: email,
       subject: 'Your VERT LAB 6-week programme is here',
-      html: `<p>Hi ${escapeHtml(inputs.name)},</p><p>Thanks for joining VERT LAB — your 6-week programme is below, and you can also view / print it here: <a href="${link}">${link}</a></p>${programme.html}<p>Train well, land soft.<br>VERT LAB — Build your bounce.</p>`,
+      html: `<p>Hi ${escapeHtml(inputs.name)},</p><p>Thanks for joining VERT LAB — your 6-week programme is below. Email cannot be interactive, so to use the interactive version with a session log you can fill in, view it here: <a href="${link}">View your interactive programme and log it here</a></p>${programme.html}<p>Train well, land soft.<br>VERT LAB — Build your bounce.</p>`,
       text: `Hi ${inputs.name},\n\nThanks for joining VERT LAB. View / print your programme: ${link}\n\n${programme.text}`,
     });
     // Day 2 "did it arrive?" follow-up, scheduled via Resend scheduled_at

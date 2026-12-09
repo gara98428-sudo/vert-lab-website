@@ -8,9 +8,16 @@
 <body>
 <header class="site"><nav class="nav"><a class="logo" href="/">VERT <span>LAB</span></a></nav></header>
 <main><section><div class="wrap" style="max-width:860px">
+<div class="no-print" style="margin-bottom:16px">
+<button class="btn" type="button" onclick="window.print()">Print / Save as PDF</button>
+<button class="btn secondary" type="button" id="clearLogBtn">Clear my log</button>
+<a class="btn secondary" href="/">Back to vertlab.co.uk</a>
+<p class="small muted" style="margin-top:10px">Print, then choose <strong>Save as PDF</strong> — your filled-in session log prints too. Your log is saved on this device only, in your browser, and it is still here when you come back.</p>
+</div>
 <div id="content"><p>Loading your programme…</p></div>
-<p class="no-print"><button class="btn" onclick="window.print()">Print / save as PDF</button> <a class="btn secondary" href="/">Back to vertlab.co.uk</a></p>
+<div class="no-print" style="margin-top:16px"><button class="btn" type="button" onclick="window.print()">Print / Save as PDF</button></div>
 </div></section></main>
+<script src="/programme-log.js"></script>
 <script>
 (function () {
   var data = new URLSearchParams(location.search).get('data');
@@ -19,10 +26,15 @@
   fetch('/api/programme?data=' + encodeURIComponent(data))
     .then(function (r) { return r.text().then(function (t) { return { ok: r.ok, t: t }; }); })
     .then(function (res) {
-      if (res.ok) el.innerHTML = res.t;
-      else el.innerHTML = '<h1>Programme not found</h1><p>This programme link could not be read. Please use the link in your email, or contact support@vertlab.co.uk [TO CONFIRM].</p>';
+      if (res.ok) {
+        el.innerHTML = res.t;
+        if (window.VERTLAB_LOG) window.VERTLAB_LOG.init(data);
+      } else el.innerHTML = '<h1>Programme not found</h1><p>This programme link could not be read. Please use the link in your email, or contact support@vertlab.co.uk [TO CONFIRM].</p>';
     })
     .catch(function () { el.innerHTML = '<h1>Could not load programme</h1><p>Please check your connection and try again, or use the copy emailed to you.</p>'; });
+  document.getElementById('clearLogBtn').addEventListener('click', function () {
+    if (window.VERTLAB_LOG && confirm('Clear all your session-log entries for this programme?')) window.VERTLAB_LOG.clear();
+  });
 })();
 </script>
 </body></html>

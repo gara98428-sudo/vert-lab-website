@@ -45,6 +45,9 @@ For each row, answer the questions to force that result and check the result sho
 - [ ] Buyer email arrives (usually within minutes) with the full programme inline + programme link
 - [ ] Programme link (`/programme.html?data=…`) loads, prints cleanly (Print / save as PDF)
 - [ ] Programme matches the answers: correct days, equipment moves, deload week 4, peak week 6, Nutrition Tracker section only when bought, Strength add-on only when bought
+- [ ] Programme cover says the buyer's name, days a week, 30-50 min, and the purchase date; each week has "WEEK X OF 6 | FOCUS", a "This week:" line, a "WHAT WE CHANGED FOR YOU" box, session tables with Contacts (H/L) and session totals, STOP RULES, and a footer "VERT LAB | BUILT TO ELEVATE. Prepared for [Name]"
+- [ ] **Personalisation check (GOAT 30p, Recovery/Knees test):** on `/build.html` set pain = Knees and limiter = Recovery, pay 30p with GOAT. The emailed programme's cover says the buyer's name/days/date; "WHAT WE CHANGED FOR YOU" mentions the knee swap (step-down and stick, 20 cm), jump volume reduced by about a third, and box height capped at 20 cm; there is **no drop jump anywhere** in the Recovery weeks; the changed rows are highlighted.
+- [ ] **Interactive log check:** open the programme link, fill in a session log (date, box height/load, quality, notes, tick Done), reload the page — the log is still there. Print → Save as PDF and confirm the filled log values appear in the PDF. "Clear my log" wipes it.
 - [ ] Stripe Dashboard → Webhooks shows the `checkout.session.completed` event delivered with a 200
 
 ## 6. Admin + GOAT test code

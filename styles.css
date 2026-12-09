@@ -80,4 +80,59 @@ input[type=text],input[type=email],input[type=number],input[type=password],selec
 table{width:100%;border-collapse:collapse;margin:12px 0}
 th,td{border:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}
 th{background:var(--surface2)}
+/* Programme — light, print-ready, like the sample PDF (screen AND print).
+   The rest of the site stays dark; the programme itself is white paper. */
+.programme{background:#fff;color:#111;border-radius:14px;padding:28px 24px;font-size:1rem;line-height:1.55}
+.programme h1,.programme h2,.programme h3,.programme h4{color:#111}
+.programme a{color:var(--accent-dark)}
+.prog-cover{text-align:center;border-bottom:3px solid var(--accent-dark);padding:8px 0 20px;margin-bottom:20px}
+.prog-brand{font-weight:900;letter-spacing:.1em;font-size:1.6rem;margin:0}
+.prog-tagline{font-weight:800;letter-spacing:.18em;color:var(--accent-dark);margin:4px 0 16px}
+.prog-cover h1{font-size:1.7rem;margin:0 0 6px}
+.prog-sub{color:#333;margin:0 0 16px}
+.prog-prepared{font-weight:700;letter-spacing:.12em;color:#555;margin:0}
+.prog-name{font-size:2rem;font-weight:900;margin:2px 0 10px}
+.prog-meta{font-weight:700;margin:0 0 4px}
+.prog-meta2{color:#444;margin:0 0 4px}
+.prog-disclaimer{font-size:.85rem;color:#555;margin:14px 0 0}
+.prog-footer{font-size:.85rem;color:#555;border-top:1px solid #ddd;padding-top:8px;margin-top:24px}
+.prog-week{margin-top:28px}
+.prog-week h2{border-bottom:2px solid var(--accent-dark);padding-bottom:6px}
+.prog-changes{background:#f7fee7;border:1px solid #84cc16;border-left:5px solid #65a30d;border-radius:10px;padding:14px 18px;margin:16px 0}
+.prog-changes h3{margin:0 0 8px;color:var(--accent-dark)}
+.prog-changes ul{margin:0;padding-left:20px}
+.prog-changes li{margin-bottom:8px}
+.prog-session{margin-top:22px}
+.prog-session h4{letter-spacing:.04em;margin:14px 0 6px}
+.programme table{border-color:#bbb}
+.programme th{background:#f0fdf4;border-color:#bbb}
+.programme td{border-color:#bbb}
+.programme tr.changed{background:#ecfccb}
+.prog-stop{background:#f7fee7;border:1px solid #84cc16;border-radius:10px;padding:12px 16px;margin:14px 0}
+.prog-stop h4{margin:0 0 6px;color:var(--accent-dark)}
+.prog-stop p{margin:0}
+.session-log{border:1px solid #bbb;border-radius:10px;padding:14px 16px;margin:14px 0;background:#fafafa}
+.session-log h4{margin:0 0 10px}
+.log-grid{display:grid;gap:10px}
+@media(min-width:640px){.log-grid{grid-template-columns:1fr 1fr}}
+.session-log label{font-weight:600;font-size:.9rem;color:#333}
+.session-log input[type=text],.session-log input[type=date],.session-log select{width:100%;padding:9px 10px;border-radius:8px;border:1px solid #999;background:#fff;color:#111;font-size:1rem;margin-top:4px}
+.session-log input[type=checkbox]{width:20px;height:20px;accent-color:#65a30d}
+.log-done{display:flex;align-items:center;gap:8px}
 @media print{header.site,footer.site,.no-print{display:none!important}body{background:#fff;color:#000}.card,details{border-color:#999;break-inside:avoid}}
+/* Programme print: cover on its own page, each week on a new page,
+   tables never split a row, log inputs print as plain text with values. */
+@media print{
+  .programme{background:#fff;color:#000;border-radius:0;padding:0}
+  .prog-cover{break-after:page;page-break-after:always}
+  .prog-week{break-before:page;page-break-before:always}
+  .prog-week:first-of-type{break-before:auto;page-break-before:auto}
+  .prog-session,.prog-changes,.prog-stop,.session-log{break-inside:avoid;page-break-inside:avoid}
+  .programme table{break-inside:auto}
+  .programme tr{break-inside:avoid;page-break-inside:avoid}
+  .programme tr.changed{background:#ecfccb!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .prog-changes,.prog-stop{background:#f7fee7!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .session-log input,.session-log select{border:0;border-bottom:1px solid #999;border-radius:0;background:transparent!important;padding:2px 0;color:#000;-webkit-appearance:none;appearance:none}
+  .session-log label{color:#000}
+  .session-log input[type=checkbox]{border:1px solid #000}
+}
