@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free test — What's limiting your vertical? | VERT LAB</title>
+<meta name="description" content="Free 60-second test: find what's most likely limiting your vertical jump — strength, power, mechanics or recovery.">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="site"><nav class="nav">
+<a class="logo" href="/">VERT <span>LAB</span></a>
+<div class="nav-links"><a href="/test.html">Free test</a><a href="/build.html">Build my programme</a><a class="btn" href="/build.html">Get started — £27</a></div>
+</nav></header>
+<main><section><div class="wrap" style="max-width:720px">
+<h1>What's limiting your vertical?</h1>
+<p class="muted">6 questions, about 60 seconds. One free fix at the end — no payment needed for the result.</p>
+<div class="progress" aria-hidden="true"><i id="bar"></i></div>
+<p class="small muted" id="stepLabel">Question 1 of 6</p>
+
+<div id="quiz"></div>
+
+<div id="gate" hidden>
+<h2>Where should we send your free fix?</h2>
+<form id="gateForm" novalidate>
+<div class="field"><label for="firstName">First name</label><input id="firstName" type="text" autocomplete="given-name" required></div>
+<div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="email" required>
+<p class="hint" id="emailHint">We'll email your result and free fix. We won't share your email.</p></div>
+<div class="field" id="parentField" hidden><label for="parentEmail">Parent / guardian email</label><input id="parentEmail" type="email" autocomplete="email">
+<p class="hint">You're under 18, so please use a parent or guardian's email address.</p></div>
+<label class="addon" style="margin-bottom:16px"><input type="checkbox" id="marketing"> <span>Send me VERT LAB training tips by email (optional — unticked by default).</span></label>
+<p class="small muted">By continuing you agree to our <a href="/privacy.html">privacy notice</a>. Your answers are used only to give you your result.</p>
+<button class="btn block" type="submit" id="showResultBtn">Show my result</button>
+<p class="small muted" id="gateNote"></p>
+</form>
+</div>
+
+<div id="result" hidden></div>
+</div></section></main>
+<footer class="site"><div class="wrap"><p class="small muted">© <span data-year>2026</span> VERT LAB · <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a> · <a href="/refund.html">Refunds</a> · Contact: support@vertlab.co.uk [TO CONFIRM]</p></div></footer>
+<script src="/main.js"></script>
+<script src="/quiz.js"></script>
+</body></html>

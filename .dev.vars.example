@@ -1,0 +1,8 @@
+# Local dev only — copy to .dev.vars and fill in TEST keys. NEVER commit .dev.vars.
+STRIPE_SECRET_KEY=
+STRIPE_WEBHOOK_SECRET=
+STRIPE_PUBLISHABLE_KEY=
+RESEND_API_KEY=
+EMAIL_FROM="VERT LAB <noreply@vertlab.co.uk>"
+SUPPORT_EMAIL=support@vertlab.co.uk
+SITE_URL=http://localhost:8788

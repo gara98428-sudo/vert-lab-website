@@ -1,0 +1,16 @@
+name = "vertlab"
+pages_build_output_dir = "."
+
+# No build step: plain HTML/CSS/JS + Pages Functions.
+# Build command: (leave empty in the Cloudflare dashboard)
+# Output directory: .
+
+[vars]
+SITE_URL = "https://vertlab.co.uk"
+
+# Optional KV namespace for quiz leads (best-effort only; site works without it).
+# Create it in Cloudflare (Workers & Pages > KV) and bind it here, or leave
+# the quiz save to email-only. The binding name must be VERTLAB_KV.
+# [[kv_namespaces]]
+# binding = "VERTLAB_KV"
+# id = "PASTE_KV_NAMESPACE_ID_HERE"

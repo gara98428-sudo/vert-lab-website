@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build my programme — £27 | VERT LAB</title>
+<meta name="description" content="Build your VERT LAB 6-week programme: choose your days, equipment and add-ons, then pay securely with Stripe.">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="site"><nav class="nav">
+<a class="logo" href="/">VERT <span>LAB</span></a>
+<div class="nav-links"><a href="/test.html">Free test</a><a href="/build.html">Build my programme</a></div>
+</nav></header>
+<main><section><div class="wrap" style="max-width:720px">
+<h1>Build my programme</h1>
+<p class="muted">Answer these and we'll build your 6-week programme. If you took the free test, your answers are already filled in.</p>
+<p id="prefillNote" class="notice" hidden>Your quiz answers have been carried over — check them below.</p>
+<form id="buildForm" novalidate>
+<div class="field"><label for="name">First name</label><input id="name" type="text" autocomplete="given-name" required></div>
+<div class="field"><label for="position">Position</label><select id="position"><option>Guard</option><option>Wing</option><option>Forward</option><option>Centre</option><option>No set position</option></select></div>
+<div class="field"><label for="ageBand">Age band</label><select id="ageBand"><option>13-15</option><option>16-18</option><option>19-25</option><option>26+</option></select></div>
+<div class="field"><label for="days">Days per week</label><select id="days"><option value="2">2 days</option><option value="3" selected>3 days</option><option value="4">4 days</option><option value="5">5 days</option></select></div>
+<div class="field"><label for="equipment">Equipment</label><select id="equipment"><option>None</option><option>Dumbbells</option><option>Full gym</option></select></div>
+<div class="field"><label for="jumpLevel">Jump level</label><select id="jumpLevel"><option>Can touch the rim</option><option>Almost touch the rim</option><option>Can touch the wall</option><option>Never tested</option></select></div>
+<div class="field"><label for="limiter">What do you think is limiting you? (optional)</label><select id="limiter"><option value="">Not sure — use my test result</option><option>Strength</option><option>Power</option><option>Mechanics</option><option>Recovery</option></select></div>
+<div class="field"><label for="goals">Your main goal (optional)</label><input id="goals" type="text" placeholder="e.g. dunk in a game, win more rebounds"></div>
+
+<h2>Add-ons</h2>
+<label class="addon"><input type="checkbox" id="addStrength"> <span><strong>Strength add-on — +£12</strong><br><span class="muted">Extra strength sessions added into your 6 weeks.</span></span></label>
+<label class="addon" style="margin-top:12px"><input type="checkbox" id="addNutrition"> <span><strong>Nutrition Tracker add-on — +£6</strong><br><span class="muted">A simple daily tracker section inside your programme.</span></span></label>
+
+<div class="card" style="margin-top:20px"><p class="muted">Your total</p><p class="total">Total: <span id="total">£27</span></p><p class="small muted">£27 programme + add-ons. One-off payment through Stripe. No subscription.</p></div>
+<p class="small muted">You'll pay with the email you enter at Stripe checkout — that's where your programme is sent, usually within minutes.</p>
+<button class="btn block" type="submit" id="payBtn">Pay £27</button>
+<p class="small muted" id="payNote"></p>
+</form>
+</div></section></main>
+<footer class="site"><div class="wrap"><p class="small muted">© <span data-year>2026</span> VERT LAB · <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a> · <a href="/refund.html">Refunds</a></p></div></footer>
+<script src="/main.js"></script>
+<script src="/build.js"></script>
+</body></html>

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Payment successful | VERT LAB</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="site"><nav class="nav"><a class="logo" href="/">VERT <span>LAB</span></a></nav></header>
+<main><section><div class="wrap" style="max-width:720px">
+<h1>You're in. 🏀</h1>
+<p id="status">Confirming your payment…</p>
+<div id="programmeLink" hidden>
+<p>Your programme has also been emailed to you, usually within minutes. Check spam/junk if you can't see it.</p>
+<p><a class="btn" id="viewProgramme" href="/programme.html">View / print my programme</a></p>
+</div>
+<div id="problem" hidden class="notice warn">
+<p><strong>We couldn't confirm this payment yet.</strong> If money left your account, your programme will still be emailed once the payment is confirmed. If nothing arrives within an hour, email support@vertlab.co.uk [TO CONFIRM] with the time you paid.</p>
+<p><a class="btn secondary" href="/build.html">Back to build</a></p>
+</div>
+<p class="small muted"><a href="/">Back to vertlab.co.uk</a></p>
+</div></section></main>
+<script src="/main.js"></script>
+<script>
+// Confirm payment server-side via /api/session — never trust the URL alone.
+(function () {
+  var id = new URLSearchParams(location.search).get('session_id');
+  var status = document.getElementById('status');
+  if (!id) { status.textContent = 'No payment reference found on this page.'; document.getElementById('problem').hidden = false; return; }
+  fetch('/api/session?session_id=' + encodeURIComponent(id))
+    .then(function (r) { return r.json(); })
+    .then(function (j) {
+      if (j.paid && j.programmeData) {
+        status.textContent = 'Payment confirmed — thank you, ' + (j.name || '') + '. Your 6-week programme is ready.';
+        document.getElementById('viewProgramme').href = '/programme.html?data=' + encodeURIComponent(j.programmeData);
+        document.getElementById('programmeLink').hidden = false;
+      } else { status.textContent = 'Payment not confirmed.'; document.getElementById('problem').hidden = false; }
+    })
+    .catch(function () { status.textContent = 'Could not check payment status right now.'; document.getElementById('problem').hidden = false; });
+})();
+</script>
+</body></html>

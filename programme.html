@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My programme | VERT LAB</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="site"><nav class="nav"><a class="logo" href="/">VERT <span>LAB</span></a></nav></header>
+<main><section><div class="wrap" style="max-width:860px">
+<div id="content"><p>Loading your programme…</p></div>
+<p class="no-print"><button class="btn" onclick="window.print()">Print / save as PDF</button> <a class="btn secondary" href="/">Back to vertlab.co.uk</a></p>
+</div></section></main>
+<script>
+(function () {
+  var data = new URLSearchParams(location.search).get('data');
+  var el = document.getElementById('content');
+  if (!data) { el.innerHTML = '<h1>Programme not found</h1><p>This link needs the programme data. Use the link from your payment success page or your email.</p>'; return; }
+  fetch('/api/programme?data=' + encodeURIComponent(data))
+    .then(function (r) { return r.text().then(function (t) { return { ok: r.ok, t: t }; }); })
+    .then(function (res) {
+      if (res.ok) el.innerHTML = res.t;
+      else el.innerHTML = '<h1>Programme not found</h1><p>This programme link could not be read. Please use the link in your email, or contact support@vertlab.co.uk [TO CONFIRM].</p>';
+    })
+    .catch(function () { el.innerHTML = '<h1>Could not load programme</h1><p>Please check your connection and try again, or use the copy emailed to you.</p>'; });
+})();
+</script>
+</body></html>
