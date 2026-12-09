@@ -28,13 +28,16 @@ export async function onRequestPost(context) {
 
   let data;
   try {
+    // Only expand customer_details — payment_method expand was causing
+    // the live function to fail with a 502. Country falls back to the
+    // cf-ipcountry value stored in metadata at checkout time.
     const res = await fetch(
-      'https://api.stripe.com/v1/checkout/sessions?limit=50&expand%5B%5D=data.customer_details&expand%5B%5D=data.payment_method',
+      'https://api.stripe.com/v1/checkout/sessions?limit=20&expand%5B%5D=data.customer_details',
       { headers: { Authorization: 'Bearer ' + env.STRIPE_SECRET_KEY } }
     );
     data = await res.json().catch(() => ({}));
     if (!res.ok) {
-      console.log('Admin: Stripe sessions list failed', res.status);
+      console.log('Admin: Stripe sessions list failed', res.status, JSON.stringify(data).slice(0, 300));
       return Response.json({ ok: false, error: 'Stripe could not list orders. Please try again.' }, { status: 502 });
     }
   } catch (e) {
@@ -42,13 +45,12 @@ export async function onRequestPost(context) {
     return Response.json({ ok: false, error: 'Stripe is temporarily unavailable. Please try again.' }, { status: 502 });
   }
 
-  const orders = (data.data || []).map(function (s) {
+  let orders;
+  try {
+  orders = (data.data || []).map(function (s) {
     const md = s.metadata || {};
     const cd = s.customer_details || {};
-    const pm = s.payment_method || {};
     const country = (cd.address && cd.address.country)
-      || (pm.card && pm.card.country)
-      || (pm.billing_details && pm.billing_details.address && pm.billing_details.address.country)
       || md.country || 'Unknown';
     return {
       id: s.id,
@@ -70,5 +72,9 @@ export async function onRequestPost(context) {
       payment_status: s.payment_status || '',
     };
   });
+  } catch (e) {
+    console.log('Admin: order parsing failed', String(e).slice(0, 300));
+    return Response.json({ ok: false, error: 'Orders could not be read. Please try again.' }, { status: 502 });
+  }
   return Response.json({ ok: true, orders });
 }
