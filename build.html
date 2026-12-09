@@ -12,8 +12,9 @@
 <div class="nav-links"><a href="/test.html">Free test</a><a href="/build.html">Build my programme</a></div>
 </nav></header>
 <main><section><div class="wrap" style="max-width:720px">
+<div class="page-head"><p class="eyebrow">6-week programme · £27 one-off</p>
 <h1>Build my programme</h1>
-<p class="muted">Answer these and we'll build your 6-week programme. If you took the free test, your answers are already filled in.</p>
+<p class="muted">Answer these and we'll build your 6-week programme. If you took the free test, your answers are already filled in.</p></div>
 <p id="prefillNote" class="notice" hidden>Your quiz answers have been carried over — check them below.</p>
 <form id="buildForm" novalidate>
 <div class="field"><label for="name">First name</label><input id="name" type="text" autocomplete="given-name" required></div>
@@ -33,7 +34,7 @@
 <!-- WARNING — TEST DISCOUNT CODE 'GOAT': GOAT is a TEST code — anyone who knows it pays 30p for everything, so remove/disable it in functions/api/checkout.js before promoting the site widely. The code value must never appear in visible text on this page. -->
 <div class="field" style="margin-top:20px"><label for="promoCode">Discount code (optional)</label><input id="promoCode" type="text" autocomplete="off" placeholder="Enter code"><p class="hint">Have a test code? Enter it here.</p></div>
 
-<div class="card" style="margin-top:20px"><p class="muted">Your total</p><p class="total">Total: <span id="total">£27</span></p><p class="small muted">£27 programme + add-ons. One-off payment through Stripe. No subscription.</p></div>
+<div class="card total-box" style="margin-top:20px"><p class="muted">Your total</p><p class="total">Total: <span id="total">£27</span></p><p class="small muted">£27 programme + add-ons. One-off payment through Stripe. No subscription.</p></div>
 <p class="small muted">You'll pay with the email you enter at Stripe checkout — that's where your programme is sent, usually within minutes.</p>
 <button class="btn block" type="submit" id="payBtn">Pay £27</button>
 <p class="small muted" id="payNote"></p>
