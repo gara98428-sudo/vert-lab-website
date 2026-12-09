@@ -6,7 +6,8 @@ export async function sendEmail(env, { to, subject, html, text, scheduledAt }) {
     console.log('Resend not configured — skipping email to', to);
     return { sent: false, reason: 'resend_not_configured' };
   }
-  const from = env.EMAIL_FROM || 'VERT LAB <noreply@vertlab.co.uk>';
+  // EMAIL_FROM was once saved in Cloudflare as 'EMAIL_FROM - Vert lab' — accept that name too.
+  const from = env.EMAIL_FROM || env['EMAIL_FROM - Vert lab'] || 'VERT LAB <noreply@vertlab.co.uk>';
   try {
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
