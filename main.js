@@ -22,7 +22,7 @@
     totalPence: function (addStrength, addNutrition) {
       return 2700 + (addStrength ? 1200 : 0) + (addNutrition ? 600 : 0);
     },
-    fmt: function (pence) { return '£' + (pence / 100); }
+    fmt: function (pence) { return pence % 100 === 0 ? '£' + (pence / 100) : '£' + (pence / 100).toFixed(2); }
   };
   // Footer year, where present.
   document.addEventListener('DOMContentLoaded', function () {

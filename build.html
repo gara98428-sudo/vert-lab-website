@@ -29,6 +29,9 @@
 <label class="addon"><input type="checkbox" id="addStrength"> <span><strong>Strength add-on — +£12</strong><br><span class="muted">Extra strength sessions added into your 6 weeks.</span></span></label>
 <label class="addon" style="margin-top:12px"><input type="checkbox" id="addNutrition"> <span><strong>Nutrition Tracker add-on — +£6</strong><br><span class="muted">A simple daily tracker section inside your programme.</span></span></label>
 
+<!-- WARNING — TEST DISCOUNT CODE 'GOAT': GOAT is a TEST code — anyone who knows it pays 30p for everything, so remove/disable it in functions/api/checkout.js before promoting the site widely. The code value must never appear in visible text on this page. -->
+<div class="field" style="margin-top:20px"><label for="promoCode">Discount code (optional)</label><input id="promoCode" type="text" autocomplete="off" placeholder="Enter code"><p class="hint">Have a test code? Enter it here.</p></div>
+
 <div class="card" style="margin-top:20px"><p class="muted">Your total</p><p class="total">Total: <span id="total">£27</span></p><p class="small muted">£27 programme + add-ons. One-off payment through Stripe. No subscription.</p></div>
 <p class="small muted">You'll pay with the email you enter at Stripe checkout — that's where your programme is sent, usually within minutes.</p>
 <button class="btn block" type="submit" id="payBtn">Pay £27</button>

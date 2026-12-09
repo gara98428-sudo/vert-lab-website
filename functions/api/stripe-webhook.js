@@ -77,7 +77,9 @@ export async function onRequestPost(context) {
       text: `Hi ${inputs.name},\n\nDid your 6-week VERT LAB programme arrive safely?\nView / print it: ${link}\n\nIf not, reply to this email and we'll resend it.\n\nVERT LAB`,
       scheduledAt: day2At,
     });
-    console.log('Webhook: programme emailed for session', session.id);
+    // promo_code is metadata only — it never changes programme generation,
+    // which is regenerated from the other metadata fields above.
+    console.log('Webhook: programme emailed for session', session.id, 'promo_code:', md.promo_code || '');
   } catch (e) {
     console.log('Webhook handler error (logged, 200 returned)', String(e).slice(0, 300));
   }

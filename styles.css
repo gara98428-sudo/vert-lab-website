@@ -65,7 +65,7 @@ footer.site a:hover{color:var(--text)}
 /* Forms / quiz / builder */
 .field{margin-bottom:16px}
 label{display:block;font-weight:700;margin-bottom:6px}
-input[type=text],input[type=email],input[type=number],select{width:100%;padding:13px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--text);font-size:1rem}
+input[type=text],input[type=email],input[type=number],input[type=password],select{width:100%;padding:13px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--text);font-size:1rem}
 .hint{font-size:.9rem;color:var(--muted);margin-top:4px}
 .progress{height:10px;background:var(--surface2);border-radius:999px;overflow:hidden;margin:16px 0}
 .progress i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}

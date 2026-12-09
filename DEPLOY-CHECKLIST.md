@@ -47,10 +47,28 @@ For each row, answer the questions to force that result and check the result sho
 - [ ] Programme matches the answers: correct days, equipment moves, deload week 4, peak week 6, Nutrition Tracker section only when bought, Strength add-on only when bought
 - [ ] Stripe Dashboard → Webhooks shows the `checkout.session.completed` event delivered with a 200
 
-## 5. Go live
+## 6. Admin + GOAT test code
+
+### Admin
+- [ ] `ADMIN_PASSWORD` is set in Cloudflare Pages → Production env vars (`secret_text`), then redeploy so it takes effect
+- [ ] Go to `/admin.html` — the sign-in form shows, and the page is not linked from the nav/footer
+- [ ] Sign in with the wrong password: sign-in fails with an error, no orders shown
+- [ ] Sign in with the right password: dashboard loads; with no orders it shows "No orders yet."
+- [ ] If `ADMIN_PASSWORD` is not set, sign-in says the admin password is not set yet (check this by removing it only in a test deploy, then restore it)
+
+### GOAT — everything 30p
+- [ ] On `/build.html`, enter the test code in the Discount code field: total shows £0.30 and the Pay button shows "Pay £0.30"
+- [ ] Enter a wrong code: checkout is rejected with "That code is not recognised." and nothing is charged
+- [ ] With the test code, Stripe Checkout opens showing £0.30 — pay with a real card for 30p (live keys) or test card `4242…` (test keys)
+- [ ] Programme email arrives with the full programme, exactly like a normal order
+- [ ] The order appears in `/admin.html` with promo code GOAT, total £0.30, payment status `paid`, and a country (e.g. GB)
+- [ ] Without the code, totals are back to £27 / £33 / £39 / £45
+
+## 7. Go live
 
 - [ ] Swap Cloudflare env vars from `sk_test_…` to `sk_live_…` and update the webhook secret
 - [ ] Resend domain `vertlab.co.uk` verified; `EMAIL_FROM` uses it
 - [ ] Custom domain `vertlab.co.uk` attached in Cloudflare Pages
 - [ ] One real £27 test purchase (refund it afterwards) to prove live payments + email end to end
+- [ ] Remove/disable the GOAT test code in `functions/api/checkout.js` and the discount-code field in `build.html` before promoting the site widely, then redeploy
 - [ ] [TO CONFIRM] items filled in: real support email, legal business name
