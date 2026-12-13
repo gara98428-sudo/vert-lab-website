@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /programme
+Disallow: /success
+Disallow: /cancel
+Disallow: /taster
+
+Sitemap: https://vertlab.co.uk/sitemap.xml
