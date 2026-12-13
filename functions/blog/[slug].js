@@ -5,9 +5,7 @@ export async function onRequestGet(context) {
   const slug = context.params.slug;
   if (STATIC_SLUGS.has(slug)) {
     // Existing hand-built SEO posts stay exactly as published.
-    const url = new URL(context.request.url);
-    url.pathname = '/blog/' + slug + '.html';
-    return context.env.ASSETS.fetch(new Request(url.toString(), context.request));
+    return context.next();
   }
   const { article, status } = await getArticle(context.env, slug);
   if (!article) {
