@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en-GB"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VERT LAB Beta Athletes | Free 6-week custom build</title>
+<meta name="description" content="Five beta athletes get a free VERT LAB 6-week custom build in exchange for honest before/after jump testing and feedback.">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="styles.css">
+</head><body>
+<header class="site-header"><a class="logo" href="/">VERT<span>LAB</span></a><nav><a href="/test.html">Free taster</a><a href="/results.html">Results</a><a href="/build.html">Custom plan</a></nav></header>
+<main class="section">
+<p class="eyebrow">VERT LAB · BUILT TO ELEVATE.</p>
+<h1>Five beta athletes. Free custom build. Honest numbers.</h1>
+<p>Stop copying generic jump workouts. Beta athletes get the full six-week custom build free. In exchange: baseline jump test, two-week check-in, retest, and an honest testimonial we can quote with your permission.</p>
+<p><strong>No guaranteed inches.</strong> Real quotes and real clips only. Under 18? Parent/guardian email required. Persistent pain? See a physio first.</p>
+<form id="betaForm" class="card">
+<label>First name <input id="firstName" required maxlength="60"></label>
+<label>Email <input id="email" type="email" required></label>
+<label>Parent/guardian email (under 18) <input id="parentEmail" type="email"></label>
+<label>Age band <select id="ageBand"><option>13-15</option><option>16-18</option><option>19-25</option><option>26+</option></select></label>
+<label>Position <select id="position"><option>Guard</option><option>Forward</option><option>Centre</option></select></label>
+<label>Sessions per week <select id="days"><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label>
+<label>Equipment <select id="equipment"><option>None</option><option>Dumbbells</option><option>Full gym</option></select></label>
+<label>Pain <select id="pain"><option>No</option><option>Knees</option><option>Ankles</option><option>Both</option></select></label>
+<label>Current jump level <select id="jumpLevel"><option>Below the rim</option><option>Can touch the rim</option><option>Can dunk</option></select></label>
+<label>Baseline vertical (cm, if measured) <input id="baselineCm" type="number" min="0" max="150" step="0.1"></label>
+<label>Baseline test video link (optional) <input id="baselineVideo" type="url" placeholder="https://"></label>
+<label><input id="betaTerms" type="checkbox" required> I agree to baseline test, two-week check-in, retest and honest feedback.</label>
+<label><input id="mediaConsent" type="checkbox"> VERT LAB may quote my testimonial and use my jump clips/results publicly. I can withdraw this.</label>
+<label><input id="marketing" type="checkbox"> Email me training tips and VERT LAB offers. Unsubscribe any time.</label>
+<button class="btn btn-primary" type="submit">Apply for beta</button>
+<p id="betaStatus" role="status"></p>
+</form>
+<p>Measurement: same shoes, same floor, same warm-up. Standing reach, then jump reach. Best of 3. Film from the side. Gap between marks is your vertical.</p>
+</main>
+<script src="main.js"></script><script src="beta.js"></script>
+</body></html>
