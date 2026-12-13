@@ -59,7 +59,7 @@
     quizEl.querySelectorAll('.opt').forEach(function (btn) {
       btn.addEventListener('click', function () {
         answers[q.key] = btn.getAttribute('data-v');
-        VERTLAB.saveQuiz(answers);
+        answers.email = email; VERTLAB.saveQuiz(answers);
         render();
       });
     });
@@ -129,11 +129,28 @@
     var under18 = answers.ageBand === '13-15' || answers.ageBand === '16-18';
     if (under18 && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(parentEmail)) { note.textContent = 'Please add a parent / guardian email (you are under 18).'; return; }
     var payload = { firstName: firstName, email: email, parentEmail: parentEmail || null, marketing: document.getElementById('marketing').checked, answers: answers, result: score(answers), utm: VERTLAB.utm() };
-    VERTLAB.saveQuiz(answers);
+    answers.email = email; VERTLAB.saveQuiz(answers);
     // Fire-and-forget: show the result immediately, whatever happens.
     saveLead(payload);
     showResult(payload);
   });
 
   render();
+})();
+
+// Abandoned questionnaire: only if email entered and marketing ticked.
+(function () {
+  var emailEl = document.getElementById('email');
+  var marketingEl = document.getElementById('marketing');
+  var sent = false;
+  function maybeSend() {
+    if (sent || !emailEl || !marketingEl || !marketingEl.checked) return;
+    var email = emailEl.value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return;
+    sent = true;
+    fetch('/api/abandoned-questionnaire', { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true,
+      body: JSON.stringify({ email: email, firstName: document.getElementById('firstName').value.trim(), marketing: true, answers: VERTLAB.loadQuiz() }) }).catch(function () {});
+  }
+  if (emailEl) emailEl.addEventListener('blur', maybeSend);
+  if (marketingEl) marketingEl.addEventListener('change', maybeSend);
 })();

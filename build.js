@@ -35,7 +35,7 @@
       jumpLevel: $('jumpLevel').value, limiter: $('limiter').value || null,
       pain: $('pain').value,
       goals: $('goals').value.trim(), addStrength: $('addStrength').checked,
-      addNutrition: $('addNutrition').checked, utm: VERTLAB.utm()
+      addNutrition: $('addNutrition').checked, utm: VERTLAB.utm(), leadEmail: quiz.email || ''
     };
     VERTLAB.saveQuiz({ position: payload.position, ageBand: payload.ageBand, days: String(payload.days), equipment: payload.equipment, jumpLevel: payload.jumpLevel, pain: payload.pain });
     $('payBtn').disabled = true;

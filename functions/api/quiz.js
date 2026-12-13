@@ -6,6 +6,7 @@ import { sendEmail } from '../lib/email.js';
 import { generateTaster, encodeInputs } from '../lib/programme.js';
 import { tasterPdfBase64 } from '../lib/pdf.js';
 import { getOffer } from '../lib/offer.js';
+import { getLead, saveLead, newToken, scheduleMessages, tasterMessages, cancelLeadSchedule } from '../lib/flows.js';
 
 const LIMITERS = ['Strength', 'Power', 'Mechanics', 'Recovery'];
 
@@ -45,17 +46,22 @@ export async function onRequestPost(context) {
   const priceLine = offer && offer.founding
     ? 'Founding athlete price: £17 for the first 20 paid buyers (' + offer.remaining + ' left), then £27.'
     : 'Full six-week custom build: £27 one-off.';
-  let leadSaved = false;
-  try {
-    if (env.VERTLAB_KV) {
-      await env.VERTLAB_KV.put('lead:' + Date.now() + ':' + email.toLowerCase(), JSON.stringify({
-        firstName, email, parentEmail: parentEmail || null,
-        marketing: body.marketing === true, answers, result, utm,
-        status: 'taster_sent', at: new Date().toISOString(),
-      }));
-      leadSaved = true;
-    }
-  } catch (e) { console.log('KV lead save failed', String(e).slice(0, 200)); }
+  let lead = await getLead(env, email.toLowerCase());
+  if (lead && lead.status === 'unsubscribed' && body.marketing !== true) {
+    // Keep suppression unless they explicitly opt in again.
+  } else if (!lead) {
+    lead = { email: email.toLowerCase(), unsubscribeToken: newToken(), scheduled: [], createdAt: new Date().toISOString() };
+  }
+  Object.assign(lead, {
+    firstName, email: email.toLowerCase(), parentEmail: parentEmail || null,
+    marketing: body.marketing === true, answers, result, utm,
+    position: answers.position, pain: answers.pain || 'No',
+    status: lead.status === 'purchased' ? 'purchased' : 'taster_sent',
+    tasterSentAt: new Date().toISOString(),
+  });
+  if (!lead.unsubscribeToken) lead.unsubscribeToken = newToken();
+  await cancelLeadSchedule(env, lead, ['abandoned_questionnaire']);
+  const leadSaved = await saveLead(env, lead).catch(() => false);
   const to = parentEmail || email;
   const emailResult = await sendEmail(env, {
     to,
@@ -67,6 +73,10 @@ export async function onRequestPost(context) {
       content: tasterPdfBase64(taster),
     }],
   });
-  return Response.json({ ok: true, result, emailSent: emailResult.sent === true, leadSaved, tasterUrl, offer });
+  let scheduled = [];
+  if (lead.marketing === true && lead.status !== 'purchased') {
+    scheduled = await scheduleMessages(env, lead, tasterMessages(env, lead, buildUrl, tasterUrl)).catch(() => []);
+  }
+  return Response.json({ ok: true, result, emailSent: emailResult.sent === true, leadSaved, tasterUrl, offer, scheduled: scheduled.filter(function (x) { return x.sent; }).length });
 }
 function escapeHtml(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }

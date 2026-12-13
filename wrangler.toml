@@ -11,6 +11,6 @@ SITE_URL = "https://vertlab.co.uk"
 # Optional KV namespace for quiz leads (best-effort only; site works without it).
 # Create it in Cloudflare (Workers & Pages > KV) and bind it here, or leave
 # the quiz save to email-only. The binding name must be VERTLAB_KV.
-# [[kv_namespaces]]
-# binding = "VERTLAB_KV"
-# id = "PASTE_KV_NAMESPACE_ID_HERE"
+[[kv_namespaces]]
+binding = "VERTLAB_KV"
+id = "cf8061f7c45645218542faa64f6abcb5"

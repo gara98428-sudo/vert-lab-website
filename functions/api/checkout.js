@@ -49,6 +49,7 @@ export async function onRequestPost(context) {
     promo_code: '',
     offer: offer.founding ? 'founding17' : 'standard27',
     founding_remaining_before: String(offer.remaining),
+    lead_email: String(body.leadEmail || '').slice(0, 120),
     utm_source: String((body.utm && body.utm.utm_source) || '').slice(0, 80),
     utm_medium: String((body.utm && body.utm.utm_medium) || '').slice(0, 80),
     utm_campaign: String((body.utm && body.utm.utm_campaign) || '').slice(0, 80),

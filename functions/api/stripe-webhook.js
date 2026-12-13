@@ -6,6 +6,7 @@
 // never thrown (Stripe would otherwise retry forever).
 import { generateProgramme, encodeInputs, foundingBonusHtml } from '../lib/programme.js';
 import { sendEmail } from '../lib/email.js';
+import { getLead, saveLead, newToken, scheduleMessages, buyerMessages, abandonedCheckoutMessages, cancelLeadSchedule } from '../lib/flows.js';
 
 async function verifyStripeSignature(rawBody, signatureHeader, secret) {
   // Stripe header: t=<timestamp>,v1=<hmac hex>[,v1=...]
@@ -35,6 +36,23 @@ export async function onRequestPost(context) {
 
   let event;
   try { event = JSON.parse(rawBody); } catch (e) { return new Response('Bad JSON', { status: 400 }); }
+  if (event.type === 'checkout.session.expired') {
+    try {
+      const session = event.data.object;
+      const md = session.metadata || {};
+      const email = (session.customer_details && session.customer_details.email) || md.lead_email;
+      if (email) {
+        const lead = await getLead(env, email.toLowerCase());
+        if (lead && lead.marketing === true && lead.status !== 'purchased' && lead.status !== 'unsubscribed') {
+          lead.status = 'checkout_abandoned';
+          await saveLead(env, lead);
+          const siteUrl = (env.SITE_URL || 'https://vertlab.co.uk').replace(/\/$/, '');
+          await scheduleMessages(env, lead, abandonedCheckoutMessages(env, lead, siteUrl + '/build.html?utm_source=email&utm_medium=abandoned_checkout'));
+        }
+      }
+    } catch (e) { console.log('Expired checkout flow error', String(e).slice(0, 200)); }
+    return Response.json({ received: true, handled: event.type });
+  }
   if (event.type !== 'checkout.session.completed') {
     return Response.json({ received: true, ignored: event.type });
   }
@@ -83,6 +101,25 @@ export async function onRequestPost(context) {
     });
     // promo_code is metadata only — it never changes programme generation,
     // which is regenerated from the other metadata fields above.
+    // Mark buyer, cancel sales sequence, schedule week-3 + review/referral.
+    try {
+      const leadEmail = (md.lead_email || email).toLowerCase();
+      let lead = await getLead(env, leadEmail) || await getLead(env, email.toLowerCase());
+      if (!lead) lead = { email: email.toLowerCase(), unsubscribeToken: newToken(), scheduled: [], marketing: false, createdAt: new Date().toISOString() };
+      lead.firstName = inputs.name;
+      lead.position = inputs.position;
+      lead.pain = inputs.pain;
+      lead.result = inputs.limiter;
+      lead.status = 'purchased';
+      lead.purchasedAt = new Date().toISOString();
+      lead.offer = md.offer || '';
+      if (!lead.unsubscribeToken) lead.unsubscribeToken = newToken();
+      await cancelLeadSchedule(env, lead, ['taster_followup', 'abandoned_checkout', 'abandoned_questionnaire']);
+      await saveLead(env, lead);
+      if (lead.marketing === true) {
+        await scheduleMessages(env, lead, buyerMessages(env, lead, link));
+      }
+    } catch (e) { console.log('Buyer flow error', String(e).slice(0, 200)); }
     console.log('Webhook: programme email', delivery.sent ? 'sent' : 'FAILED ' + (delivery.reason || ''), 'for session', session.id, 'offer:', md.offer || '');
   } catch (e) {
     console.log('Webhook handler error (logged, 200 returned)', String(e).slice(0, 300));
