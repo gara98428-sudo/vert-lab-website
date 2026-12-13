@@ -397,3 +397,73 @@ export function decodeInputs(data) {
     return normaliseInputs(JSON.parse(new TextDecoder().decode(bytes)));
   } catch (e) { return null; }
 }
+
+// ---- Free taster: Week 1, Session 1 from the same custom build ----
+export function generateTaster(rawInputs) {
+  const programme = generateProgramme(rawInputs);
+  const inp = programme.inputs;
+  const limiter = programme.cover.limiter;
+  const session = programme.weeks[0].sessions[0];
+  const changes = programme.changes;
+  const rows = session.blocks.map(function (b) {
+    return `<tr${b.changed ? ' style="background:#ecfccb"' : ''}><td>${escapeHtml(b.name)}</td><td>${b.sets} x ${escapeHtml(String(b.reps))}</td><td>${escapeHtml(b.rest)}</td><td>${escapeHtml(b.contacts)}</td><td>${escapeHtml(b.cue)}</td></tr>`;
+  }).join('');
+  const html = `<div style="background:#0a0f0a;color:#f2f5f0;border-radius:16px;padding:28px;font-family:Arial,sans-serif">
+<p style="color:#a3e635;font-weight:900;letter-spacing:.12em;margin:0">VERT LAB</p>
+<p style="color:#a3e635;font-weight:800;letter-spacing:.18em;margin:4px 0 18px">BUILT TO ELEVATE.</p>
+<h1 style="margin:0 0 8px;font-size:32px">Your free taster session</h1>
+<p style="color:#b6c4b1;margin:0 0 18px">Stop copying generic jump workouts. Get a custom build.</p>
+<p style="letter-spacing:.12em;color:#b6c4b1;margin:0">PREPARED FOR</p>
+<p style="font-size:30px;font-weight:900;margin:2px 0 10px">${escapeHtml(inp.name.toUpperCase())}</p>
+<p style="margin:0 0 4px"><strong>Limiter:</strong> ${escapeHtml(limiter)} · ${escapeHtml(inp.position)} · Age ${escapeHtml(inp.ageBand)}</p>
+<p style="margin:0 0 18px"><strong>Equipment:</strong> ${escapeHtml(inp.equipment)} · ${inp.days} days/week${inp.pain !== 'No' ? ' · Pain: ' + escapeHtml(inp.pain) : ''}</p>
+<div style="background:#141d14;border:1px solid #365314;border-left:5px solid #a3e635;border-radius:12px;padding:16px;margin:18px 0">
+<h2 style="margin:0 0 8px;color:#a3e635">WHAT WE CHANGED FOR YOU</h2>
+<ul>${changes.map(function (c) { return `<li><strong>${escapeHtml(c.title)}</strong> — ${escapeHtml(c.detail)}</li>`; }).join('')}</ul>
+</div>
+<h2>Week 1, Session 1: ${escapeHtml(session.title)}</h2>
+<p><strong>Warm-up:</strong> ${WARMUP.map(escapeHtml).join(' · ')}</p>
+<table style="width:100%;border-collapse:collapse;background:#fff;color:#111"><tr><th>Exercise</th><th>Sets x reps</th><th>Rest</th><th>Contacts</th><th>Coaching focus</th></tr>${rows}</table>
+<p>Session total: ${session.totalH} H + ${session.totalL} L contacts.</p>
+<div style="background:#141d14;border:1px solid #365314;border-radius:12px;padding:16px;margin:18px 0">
+<h3 style="color:#a3e635;margin:0 0 6px">STOP RULES</h3><p style="margin:0">${escapeHtml(session.stopRules)}</p>
+</div>
+<h2>Your other 5 weeks are ready</h2>
+<p>That was one session from your custom build. The full six weeks progress the work, deload in week 4 and peak in week 6.</p>
+<p style="font-size:13px;color:#b6c4b1">Training information only, not medical advice. No guaranteed inches. Persistent pain: see a physio.</p>
+</div>`;
+  const lines = [
+    'VERT LAB — BUILT TO ELEVATE.',
+    'Your free taster session',
+    'Stop copying generic jump workouts. Get a custom build.',
+    '',
+    'PREPARED FOR ' + inp.name.toUpperCase(),
+    'Limiter: ' + limiter + ' | ' + inp.position + ' | Age ' + inp.ageBand,
+    'Equipment: ' + inp.equipment + ' | ' + inp.days + ' days/week' + (inp.pain !== 'No' ? ' | Pain: ' + inp.pain : ''),
+    '',
+    'WHAT WE CHANGED FOR YOU',
+    ...changes.map(function (c) { return '- ' + c.title + ' — ' + c.detail; }),
+    '',
+    'Week 1, Session 1: ' + session.title,
+    'Warm-up: ' + WARMUP.join('; '),
+    ...session.blocks.map(function (b) { return '- ' + b.name + ': ' + b.sets + ' x ' + b.reps + ', rest ' + b.rest + ', contacts ' + b.contacts + '. ' + b.cue; }),
+    'Session total: ' + session.totalH + ' H + ' + session.totalL + ' L contacts.',
+    '',
+    'STOP RULES: ' + session.stopRules,
+    '',
+    'Your other 5 weeks are ready.',
+    'Training information only, not medical advice. No guaranteed inches. Persistent pain: see a physio.'
+  ];
+  return { title: 'VERT LAB Free Taster Session', inputs: inp, limiter, session, changes, html, text: lines.join('\n'), lines };
+}
+
+export function foundingBonusHtml(name) {
+  return `<div style="background:#0a0f0a;color:#f2f5f0;border-radius:16px;padding:24px;font-family:Arial,sans-serif;margin-top:20px">
+<p style="color:#a3e635;font-weight:900;letter-spacing:.12em">FOUNDING ATHLETE BONUS</p>
+<h2>Starter Guide + one-page warm-up</h2>
+<p>Prepared for ${escapeHtml(name)}. Use this before every VERT LAB session.</p>
+<h3>Warm-up</h3><ul>${WARMUP.map(function (s) { return `<li>${escapeHtml(s)}</li>`; }).join('')}</ul>
+<h3>Starter rules</h3>
+<ul><li>Land soft. Knees track over toes. Hold the landing.</li><li>Quality beats volume. Stop the set when jumps get loud or slow.</li><li>Retest the same way, same surface, same shoes.</li><li>Sleep, protein and consistency drive progress. No guaranteed inches.</li><li>Persistent pain: see a physio.</li></ul>
+</div>`;
+}

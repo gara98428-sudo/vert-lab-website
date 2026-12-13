@@ -1,11 +1,10 @@
 // POST /api/checkout — create a Stripe Checkout Session.
 // The total is calculated SERVER-SIDE from the add-ons — the client total
 // is display only and is never trusted. Prices are fixed here (single
-// source of truth, matching site-config.json): £27 base, +£12 Strength,
-// +£6 Nutrition Tracker.
+// source of truth): £17 founding base for the first 20 paid buyers, then
+// £27 standard, +£12 Strength, +£6 Nutrition Tracker.
 import { normaliseInputs } from '../lib/programme.js';
-
-const BASE_PENCE = 2700;
+import { getOffer } from '../lib/offer.js';
 const STRENGTH_PENCE = 1200;
 const NUTRITION_PENCE = 600;
 const VALID_LIMITERS = ['Strength', 'Power', 'Mechanics', 'Recovery', null];
@@ -29,7 +28,11 @@ export async function onRequestPost(context) {
     return Response.json({ ok: false, error: 'Invalid pain answer.' }, { status: 400 });
   }
 
-  const total = BASE_PENCE + (inp.addStrength ? STRENGTH_PENCE : 0) + (inp.addNutrition ? NUTRITION_PENCE : 0);
+  const offer = await getOffer(env);
+  if (!offer.ok) {
+    return Response.json({ ok: false, error: 'Checkout could not verify the founding price. Please try again.' }, { status: 502 });
+  }
+  const total = offer.basePence + (inp.addStrength ? STRENGTH_PENCE : 0) + (inp.addNutrition ? NUTRITION_PENCE : 0);
   const siteUrl = (env.SITE_URL || 'https://vertlab.co.uk').replace(/\/$/, '');
   // Country of the buyer, from Cloudflare, for the admin dashboard
   // ("where from"). Stored in metadata so the webhook/admin can read it.
@@ -44,6 +47,12 @@ export async function onRequestPost(context) {
     goals: inp.goals.slice(0, 400),
     add_strength: inp.addStrength ? '1' : '0', add_nutrition: inp.addNutrition ? '1' : '0',
     promo_code: '',
+    offer: offer.founding ? 'founding17' : 'standard27',
+    founding_remaining_before: String(offer.remaining),
+    utm_source: String((body.utm && body.utm.utm_source) || '').slice(0, 80),
+    utm_medium: String((body.utm && body.utm.utm_medium) || '').slice(0, 80),
+    utm_campaign: String((body.utm && body.utm.utm_campaign) || '').slice(0, 80),
+    utm_content: String((body.utm && body.utm.utm_content) || '').slice(0, 80),
   };
   if (country) metadata.country = country;
 
@@ -52,7 +61,7 @@ export async function onRequestPost(context) {
   params.set('success_url', siteUrl + '/success.html?session_id={CHECKOUT_SESSION_ID}');
   params.set('cancel_url', siteUrl + '/build.html');
   params.set('line_items[0][price_data][currency]', 'gbp');
-  params.set('line_items[0][price_data][product_data][name]', 'VERT LAB 6-Week Programme' + (inp.addStrength ? ' + Strength add-on' : '') + (inp.addNutrition ? ' + Nutrition Tracker' : ''));
+  params.set('line_items[0][price_data][product_data][name]', 'VERT LAB 6-Week Custom Build' + (offer.founding ? ' — Founding Athlete' : '') + (inp.addStrength ? ' + Strength add-on' : '') + (inp.addNutrition ? ' + Nutrition Tracker' : ''));
   params.set('line_items[0][price_data][unit_amount]', String(total));
   params.set('line_items[0][quantity]', '1');
   params.set('payment_intent_data[description]', 'VERT LAB 6-week programme for ' + inp.name);
@@ -72,7 +81,7 @@ export async function onRequestPost(context) {
       console.log('Stripe checkout failed', res.status, JSON.stringify(data).slice(0, 400));
       return Response.json({ ok: false, error: 'Stripe could not start checkout. Please try again.' }, { status: 502 });
     }
-    return Response.json({ ok: true, url: data.url, total_pence: total });
+    return Response.json({ ok: true, url: data.url, total_pence: total, offer });
   } catch (e) {
     console.log('Stripe checkout error', String(e).slice(0, 300));
     return Response.json({ ok: false, error: 'Checkout is temporarily unavailable. Please try again.' }, { status: 502 });

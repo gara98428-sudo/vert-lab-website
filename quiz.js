@@ -28,7 +28,7 @@
     Mechanics: 'your answers point to mechanics — how you take off and use your arms is likely costing you height.',
     Recovery: 'you reported pain, so recovery comes first. Training through pain is how small problems become long ones.'
   };
-  var answers = {};
+  var answers = VERTLAB.loadQuiz() || {};
   var step = 0;
   var quizEl = document.getElementById('quiz');
   var bar = document.getElementById('bar');
@@ -59,6 +59,7 @@
     quizEl.querySelectorAll('.opt').forEach(function (btn) {
       btn.addEventListener('click', function () {
         answers[q.key] = btn.getAttribute('data-v');
+        VERTLAB.saveQuiz(answers);
         render();
       });
     });
@@ -86,6 +87,11 @@
       attempt++;
       fetch('/api/quiz', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), keepalive: true })
         .then(function (r) { return r.json().catch(function () { return {}; }); })
+        .then(function (j) {
+          var note = document.getElementById('saveNote');
+          if (note) note.textContent = j.emailSent ? 'Taster session sent. Check your inbox and spam folder.' : 'Your result is ready. If the taster email does not arrive in a few minutes, check spam or contact support.';
+          if (j.offer && window.VERTLAB) document.dispatchEvent(new CustomEvent('vertlab:offer', { detail: j.offer }));
+        })
         .catch(function () { if (attempt < 2) setTimeout(tryOnce, 5000); });
     }
     tryOnce();
@@ -103,9 +109,10 @@
       '<div class="card"><h3>Your one free fix: ' + fix.title + '</h3><p>' + fix.detail + '</p></div>' +
       '<h3>Your 3-day starter</h3><ul class="check">' + fix.starter.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ul>' +
       (result === 'Recovery' ? '<div class="notice warn"><strong>Important:</strong> This isn\'t a diagnosis. If pain keeps coming back, see a qualified professional before jumping again.</div>' : '') +
-      '<div class="price-box" style="margin-top:20px"><p class="eyebrow">Ready for the full plan?</p><p class="big">£27</p><p>Build your 6-week programme with these answers carried over.</p>' +
-      '<p><a class="btn" href="/build.html">Build my programme — £27</a></p></div>' +
-      '<p class="small muted" id="saveNote">Your result has also been emailed to ' + payload.email + ' (if email sending is set up).</p>';
+      '<div class="card"><h3>Your free taster session is on its way</h3><p>Week 1, Session 1 from your custom build, prepared for ' + payload.firstName + '. Check your inbox for the PDF.</p></div>' +
+      '<div class="price-box" style="margin-top:20px"><p class="eyebrow">Your other 5 weeks are ready</p><p class="big" data-offer-price>£17</p><p data-offer-line>Founding athlete price for the first 20 paid buyers, then £27.</p><p><strong>14-day fit guarantee:</strong> if the plan doesn\'t fit you, we\'ll rebuild it or refund you.</p>' +
+      '<p><a class="btn" href="/build.html" data-offer-cta>Build my custom plan — £17</a></p></div>' +
+      '<p class="small muted" id="saveNote">Sending your taster session to ' + (payload.parentEmail || payload.email) + '…</p>';
     document.getElementById('gate').hidden = true;
     resultEl.hidden = false;
     stepLabel.textContent = 'Your result';
@@ -121,7 +128,7 @@
     if (!firstName || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { note.textContent = 'Please add your first name and a valid email.'; return; }
     var under18 = answers.ageBand === '13-15' || answers.ageBand === '16-18';
     if (under18 && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(parentEmail)) { note.textContent = 'Please add a parent / guardian email (you are under 18).'; return; }
-    var payload = { firstName: firstName, email: email, parentEmail: parentEmail || null, marketing: document.getElementById('marketing').checked, answers: answers, result: score(answers) };
+    var payload = { firstName: firstName, email: email, parentEmail: parentEmail || null, marketing: document.getElementById('marketing').checked, answers: answers, result: score(answers), utm: VERTLAB.utm() };
     VERTLAB.saveQuiz(answers);
     // Fire-and-forget: show the result immediately, whatever happens.
     saveLead(payload);

@@ -1,31 +1,48 @@
-// VERT LAB — shared front-end helpers. No secrets here.
-// Quiz answers are stored in localStorage under 'vertlab_quiz' so
-// /build can pre-fill them. Nothing here calls Stripe/Resend directly;
-// payments go through /api/checkout, saves through /api/quiz (best-effort).
+// VERT LAB shared helpers: quiz carry-over, UTM capture, founding offer.
 (function () {
   'use strict';
   var KEY = 'vertlab_quiz';
+  var UTM_KEY = 'vertlab_utm';
+  var offer = { founding: true, basePence: 1700, standardPence: 2700, remaining: null, cap: 20 };
+  function captureUtm() {
+    var params = new URLSearchParams(location.search);
+    var utm = {};
+    try { utm = JSON.parse(localStorage.getItem(UTM_KEY) || '{}'); } catch (e) {}
+    ['utm_source','utm_medium','utm_campaign','utm_content'].forEach(function (k) {
+      if (params.get(k)) utm[k] = params.get(k).slice(0, 80);
+    });
+    try { localStorage.setItem(UTM_KEY, JSON.stringify(utm)); } catch (e) {}
+    return utm;
+  }
+  var utm = captureUtm();
+  function fmt(pence) { return pence % 100 === 0 ? '£' + (pence / 100) : '£' + (pence / 100).toFixed(2); }
+  function applyOffer() {
+    document.querySelectorAll('[data-offer-price]').forEach(function (el) { el.textContent = fmt(offer.basePence); });
+    document.querySelectorAll('[data-offer-line]').forEach(function (el) {
+      el.textContent = offer.founding
+        ? 'Founding athlete price for the first 20 paid buyers' + (offer.remaining !== null ? ' — ' + offer.remaining + ' left' : '') + ', then £27.'
+        : '£27 one-off. No subscription.';
+    });
+    document.querySelectorAll('[data-offer-cta]').forEach(function (el) {
+      el.textContent = 'Build my custom plan — ' + fmt(offer.basePence);
+    });
+    document.dispatchEvent(new CustomEvent('vertlab:offer', { detail: offer }));
+  }
   window.VERTLAB = {
-    loadQuiz: function () {
-      try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; }
-    },
-    saveQuiz: function (data) {
-      try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { /* storage unavailable — build page still works via URL params */ }
-    },
-    // Read ?a=1 style params (used by programme.html ?data=... links too).
-    params: function () {
-      var out = {};
-      new URLSearchParams(location.search).forEach(function (v, k) { out[k] = v; });
-      return out;
-    },
-    prices: { base: 2700, strength: 1200, nutrition: 600 },
-    totalPence: function (addStrength, addNutrition) {
-      return 2700 + (addStrength ? 1200 : 0) + (addNutrition ? 600 : 0);
-    },
-    fmt: function (pence) { return pence % 100 === 0 ? '£' + (pence / 100) : '£' + (pence / 100).toFixed(2); }
+    loadQuiz: function () { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; } },
+    saveQuiz: function (data) { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} },
+    params: function () { var out = {}; new URLSearchParams(location.search).forEach(function (v, k) { out[k] = v; }); return out; },
+    utm: function () { return utm; },
+    offer: function () { return offer; },
+    prices: { base: 1700, standard: 2700, strength: 1200, nutrition: 600 },
+    totalPence: function (addStrength, addNutrition) { return offer.basePence + (addStrength ? 1200 : 0) + (addNutrition ? 600 : 0); },
+    fmt: fmt
   };
-  // Footer year, where present.
   document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('[data-year]').forEach(function (el) { el.textContent = new Date().getFullYear(); });
+    applyOffer();
+    fetch('/api/offer').then(function (r) { return r.json(); }).then(function (j) {
+      if (j && j.ok) { offer = j; window.VERTLAB.prices.base = j.basePence; applyOffer(); }
+    }).catch(function () {});
   });
 })();

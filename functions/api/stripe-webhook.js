@@ -4,7 +4,7 @@
 // regenerates the programme from session metadata and emails it via Resend.
 // Always returns 200 quickly for verified events; email failure is logged,
 // never thrown (Stripe would otherwise retry forever).
-import { generateProgramme, encodeInputs } from '../lib/programme.js';
+import { generateProgramme, encodeInputs, foundingBonusHtml } from '../lib/programme.js';
 import { sendEmail } from '../lib/email.js';
 
 async function verifyStripeSignature(rawBody, signatureHeader, secret) {
@@ -62,10 +62,11 @@ export async function onRequestPost(context) {
     const programme = generateProgramme(inputs);
     const siteUrl = (env.SITE_URL || 'https://vertlab.co.uk').replace(/\/$/, '');
     const link = siteUrl + '/programme.html?data=' + encodeInputs(inputs);
-    await sendEmail(env, {
+    const founding = md.offer === 'founding17';
+    const delivery = await sendEmail(env, {
       to: email,
-      subject: 'Your VERT LAB 6-week programme is here',
-      html: `<p>Hi ${escapeHtml(inputs.name)},</p><p>Thanks for joining VERT LAB — your 6-week programme is below. Email cannot be interactive, so to use the interactive version with a session log you can fill in, view it here: <a href="${link}">View your interactive programme and log it here</a></p>${programme.html}<p>Train well, land soft.<br>VERT LAB — Build your bounce.</p>`,
+      subject: 'Your VERT LAB 6-week custom build is here',
+      html: `<p>Hi ${escapeHtml(inputs.name)},</p><p>Thanks for joining VERT LAB — your 6-week programme is below. Email cannot be interactive, so to use the interactive version with a session log you can fill in, view it here: <a href="${link}">View your interactive programme and log it here</a></p>${programme.html}${founding ? foundingBonusHtml(inputs.name) : ''}<p><strong>14-day fit guarantee:</strong> if the plan doesn't fit you, reply within 14 days and we'll rebuild it or refund you.</p><p>Train well, land soft.<br>VERT LAB — Build your bounce.</p>`,
       text: `Hi ${inputs.name},\n\nThanks for joining VERT LAB. View / print your programme: ${link}\n\n${programme.text}`,
     });
     // Day 2 "did it arrive?" follow-up, scheduled via Resend scheduled_at
@@ -82,7 +83,7 @@ export async function onRequestPost(context) {
     });
     // promo_code is metadata only — it never changes programme generation,
     // which is regenerated from the other metadata fields above.
-    console.log('Webhook: programme emailed for session', session.id, 'promo_code:', md.promo_code || '');
+    console.log('Webhook: programme email', delivery.sent ? 'sent' : 'FAILED ' + (delivery.reason || ''), 'for session', session.id, 'offer:', md.offer || '');
   } catch (e) {
     console.log('Webhook handler error (logged, 200 returned)', String(e).slice(0, 300));
   }

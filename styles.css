@@ -201,3 +201,5 @@ th{background:var(--surface2)}
   .session-log label{color:#000}
   .session-log input[type=checkbox]{border:1px solid #000}
 }
+.sticky-cta{display:none}
+@media(max-width:720px){.sticky-cta{display:block;position:fixed;left:16px;right:16px;bottom:16px;z-index:30;background:var(--accent);color:var(--on-accent);font-weight:900;text-align:center;text-decoration:none;padding:15px 20px;border-radius:999px;box-shadow:0 12px 32px rgba(0,0,0,.5)}body{padding-bottom:76px}}

@@ -29,7 +29,7 @@
       if (res.ok) {
         el.innerHTML = res.t;
         if (window.VERTLAB_LOG) window.VERTLAB_LOG.init(data);
-      } else el.innerHTML = '<h1>Programme not found</h1><p>This programme link could not be read. Please use the link in your email, or contact support@vertlab.co.uk [TO CONFIRM].</p>';
+      } else el.innerHTML = '<h1>Programme not found</h1><p>This programme link could not be read. Please use the link in your email, or contact support@vertlab.co.uk.</p>';
     })
     .catch(function () { el.innerHTML = '<h1>Could not load programme</h1><p>Please check your connection and try again, or use the copy emailed to you.</p>'; });
   document.getElementById('clearLogBtn').addEventListener('click', function () {
