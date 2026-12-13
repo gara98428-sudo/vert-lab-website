@@ -15,20 +15,13 @@
   if (quiz.pain && quiz.pain !== 'No') { $('limiter').value = 'Recovery'; filled = true; }
   if (filled) $('prefillNote').hidden = false;
 
-  // Test code display only: the server recalculates the total and is the
-  // only authority on price. The code string is checked here just so the
-  // displayed total can update before checkout.
-  function isTestCode() {
-    return $('promoCode').value.trim().toUpperCase() === 'GOAT';
-  }
   function total() {
-    var p = isTestCode() ? 30 : VERTLAB.totalPence($('addStrength').checked, $('addNutrition').checked);
+    var p = VERTLAB.totalPence($('addStrength').checked, $('addNutrition').checked);
     $('total').textContent = VERTLAB.fmt(p);
     $('payBtn').textContent = 'Pay ' + VERTLAB.fmt(p);
     return p;
   }
   ['addStrength', 'addNutrition'].forEach(function (id) { $(id).addEventListener('change', total); });
-  $('promoCode').addEventListener('input', total);
   total();
 
   $('buildForm').addEventListener('submit', function (e) {
@@ -41,8 +34,7 @@
       jumpLevel: $('jumpLevel').value, limiter: $('limiter').value || null,
       pain: $('pain').value,
       goals: $('goals').value.trim(), addStrength: $('addStrength').checked,
-      addNutrition: $('addNutrition').checked,
-      promoCode: $('promoCode').value.trim()
+      addNutrition: $('addNutrition').checked
     };
     VERTLAB.saveQuiz({ position: payload.position, ageBand: payload.ageBand, days: String(payload.days), equipment: payload.equipment, jumpLevel: payload.jumpLevel, pain: payload.pain });
     $('payBtn').disabled = true;

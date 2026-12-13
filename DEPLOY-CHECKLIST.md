@@ -46,26 +46,17 @@ For each row, answer the questions to force that result and check the result sho
 - [ ] Programme link (`/programme.html?data=…`) loads, prints cleanly (Print / save as PDF)
 - [ ] Programme matches the answers: correct days, equipment moves, deload week 4, peak week 6, Nutrition Tracker section only when bought, Strength add-on only when bought
 - [ ] Programme cover says the buyer's name, days a week, 30-50 min, and the purchase date; each week has "WEEK X OF 6 | FOCUS", a "This week:" line, a "WHAT WE CHANGED FOR YOU" box, session tables with Contacts (H/L) and session totals, STOP RULES, and a footer "VERT LAB | BUILT TO ELEVATE. Prepared for [Name]"
-- [ ] **Personalisation check (GOAT 30p, Recovery/Knees test):** on `/build.html` set pain = Knees and limiter = Recovery, pay 30p with GOAT. The emailed programme's cover says the buyer's name/days/date; "WHAT WE CHANGED FOR YOU" mentions the knee swap (step-down and stick, 20 cm), jump volume reduced by about a third, and box height capped at 20 cm; there is **no drop jump anywhere** in the Recovery weeks; the changed rows are highlighted.
 - [ ] **Interactive log check:** open the programme link, fill in a session log (date, box height/load, quality, notes, tick Done), reload the page — the log is still there. Print → Save as PDF and confirm the filled log values appear in the PDF. "Clear my log" wipes it.
 - [ ] Stripe Dashboard → Webhooks shows the `checkout.session.completed` event delivered with a 200
 
-## 6. Admin + GOAT test code
-
-### Admin
+## 6. Admin
 - [ ] `ADMIN_PASSWORD` is set in Cloudflare Pages → Production env vars (`secret_text`), then redeploy so it takes effect
 - [ ] Go to `/admin.html` — the sign-in form shows, and the page is not linked from the nav/footer
 - [ ] Sign in with the wrong password: sign-in fails with an error, no orders shown
 - [ ] Sign in with the right password: dashboard loads; with no orders it shows "No orders yet."
 - [ ] If `ADMIN_PASSWORD` is not set, sign-in says the admin password is not set yet (check this by removing it only in a test deploy, then restore it)
 
-### GOAT — everything 30p
-- [ ] On `/build.html`, enter the test code in the Discount code field: total shows £0.30 and the Pay button shows "Pay £0.30"
-- [ ] Enter a wrong code: checkout is rejected with "That code is not recognised." and nothing is charged
-- [ ] With the test code, Stripe Checkout opens showing £0.30 — pay with a real card for 30p (live keys) or test card `4242…` (test keys)
 - [ ] Programme email arrives with the full programme, exactly like a normal order
-- [ ] The order appears in `/admin.html` with promo code GOAT, total £0.30, payment status `paid`, and a country (e.g. GB)
-- [ ] Without the code, totals are back to £27 / £33 / £39 / £45
 
 ## 7. Go live
 
@@ -73,5 +64,5 @@ For each row, answer the questions to force that result and check the result sho
 - [ ] Resend domain `vertlab.co.uk` verified; `EMAIL_FROM` uses it
 - [ ] Custom domain `vertlab.co.uk` attached in Cloudflare Pages
 - [ ] One real £27 test purchase (refund it afterwards) to prove live payments + email end to end
-- [ ] Remove/disable the GOAT test code in `functions/api/checkout.js` and the discount-code field in `build.html` before promoting the site widely, then redeploy
+- [x] Test discount code removed 2026-12-13; checkout totals are £27/£33/£39/£45 only
 - [ ] [TO CONFIRM] items filled in: real support email, legal business name

@@ -55,23 +55,21 @@ Free fixes: Strength — split squat 3×8 each leg, 3s lower · Power — double
    | `EMAIL_FROM` | e.g. `VERT LAB <hello@vertlab.co.uk>` — must be a verified Resend sender/domain |
    | `SUPPORT_EMAIL` | Real support inbox (currently placeholder `support@vertlab.co.uk` — **[TO CONFIRM]**) |
    | `SITE_URL` | `https://vertlab.co.uk` |
-   | `ADMIN_PASSWORD` | Strong admin password, `secret_text` — see "Admin + test code" below. No default; if it is not set, `/admin.html` says so. |
+   | `ADMIN_PASSWORD` | Strong admin password, `secret_text` — see "Admin" below. No default; if it is not set, `/admin.html` says so. |
 4. **Stripe webhook** — Stripe Dashboard → Developers → Webhooks → Add endpoint: `https://vertlab.co.uk/api/stripe-webhook`, event: `checkout.session.completed`. Copy the signing secret into `STRIPE_WEBHOOK_SECRET`.
 5. **Resend domain** — Resend → Domains → verify `vertlab.co.uk` (DNS records) so `EMAIL_FROM` can send. Until verified, use Resend's onboarding sender for testing only.
 6. **Test in Stripe test mode first** — use `sk_test_…` keys and card `4242 4242 4242 4242`, any future date, any CVC. Run the full script in `DEPLOY-CHECKLIST.md`. Only then swap to live keys.
 7. **Custom domain** — Cloudflare Pages → Custom domains → add `vertlab.co.uk` (and `www` if wanted). Point DNS at Cloudflare as instructed there.
 
-## Admin + test code
+## Admin
 
 **Admin dashboard** — `https://vertlab.co.uk/admin.html` (not linked from the site nav or footer, `noindex`):
 
-(a) Set `ADMIN_PASSWORD` in Cloudflare Pages → Settings → Environment variables → **Production**, as `secret_text`. Use a strong password only you know — do not use the test code below, your Stripe key, or anything guessable. There is no default password in the code or repo, and if it is not set the admin page says so.
+(a) Set `ADMIN_PASSWORD` in Cloudflare Pages → Settings → Environment variables → **Production**, as `secret_text`. Use a strong password only you know — do not use your Stripe key, or anything guessable. There is no default password in the code or repo, and if it is not set the admin page says so.
 (b) Go to `https://vertlab.co.uk/admin.html` and sign in with that password. The password is kept only in the page's memory for that session (never in `localStorage`) and is sent on every orders request; Sign out clears it and reloads the page.
 (c) The dashboard lists orders read live from Stripe — date, name, email, country (where they ordered from), what they ordered (programme + add-ons, limiter, days/week, equipment, position), promo code, total paid and payment status — plus a count and total revenue from paid orders only. A checkout session that was abandoned shows as unpaid/open. No orders are stored on this site; if Stripe returns no sessions it shows "No orders yet."
 
-**Test code — everything 30p:** enter the code `GOAT` in the "Discount code (optional)" field on `/build` and the total shows £0.30, Stripe Checkout shows £0.30, and paying with a real card costs 30p. The total is recalculated server-side in `functions/api/checkout.js` (30 pence is Stripe's GBP minimum), the order is stored in Stripe metadata as `promo_code=GOAT`, and the webhook still generates and emails the programme exactly like a normal order. A wrong code is rejected with "That code is not recognised."
 
-⚠️ **WARNING — remove the test code before a big public launch.** Anyone who knows `GOAT` pays 30p for the full programme. To disable it, remove the test-code branch from `functions/api/checkout.js` (the `GOAT` check and the 30p total) and remove the discount-code field from `build.html`, then redeploy.
 
 ## Local development
 
@@ -97,7 +95,7 @@ functions/
   lib/programme.js   # programme generator + encode/decode inputs
   lib/email.js       # Resend helper (never throws)
   api/quiz.js        # best-effort lead save + free-fix email, always 200
-  api/checkout.js    # Stripe Checkout Session, server-side total (+ GOAT test code), pain + country in metadata
+  api/checkout.js    # Stripe Checkout Session, server-side total, pain + country in metadata
   api/stripe-webhook.js  # signature verify + programme email (pain + purchase date from session)
   api/programme.js   # GET ?data= → programme HTML
   api/session.js     # GET ?session_id= → confirm payment (pain + purchase date from session)
