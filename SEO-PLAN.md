@@ -13,9 +13,9 @@ Goal: rank over time for "how to jump higher" and "jump higher", plus narrower b
 - [x] Open Graph and Twitter card tags on every page, with branded share image `/og-image.svg` (1200x630, dark background, VERT LAB, headline, vertlab.co.uk).
 - [x] No external stock images. SEO pages use original inline SVG diagrams with role="img", aria-label, title and desc. Homepage stays text-only as requested on 9 December.
 - [x] No new JavaScript frameworks, fonts or CDN. Video is a click-to-load link to Instagram, not a heavy embed on page load, to protect Core Web Vitals / LCP.
-- [x] Schema JSON-LD: Organization + WebSite + Product (£27 GBP, InStock, no invented ratings) + FAQPage on homepage; Product on /build; FAQPage on /test and every guide/blog page with FAQ (matching visible text); Article (author Jammu / Solomon Esekhaigbe, 2026-12-13) and BreadcrumbList on pillar, supporting and blog pages.
+- [x] Schema JSON-LD: Organization + WebSite + Product (£27 GBP, InStock, no invented ratings) + FAQPage on homepage; Product on /build; FAQPage on /test and every guide/blog page with FAQ (matching visible text); Article (publisher VERT LAB, 2026-12-13; no Person author) and BreadcrumbList on pillar, supporting and blog pages.
 - [x] Internal linking hub: pillar /how-to-jump-higher links to all 10 supporting pages, blog and posts; every supporting/blog page links back to the pillar, to /test and to /build, plus at least 2 related pages. Homepage nav gained Guides/Blog and the footer gained a small Guides column; homepage otherwise unchanged and text-only.
-- [x] Author box and honest disclaimer on guide/blog pages: Jammu is a Northampton Year 13 basketball player, Northants Thunder U18, coaches younger players at Athletic Elite once a week, and is not a physio or certified strength and conditioning coach. Persistent pain: see a qualified professional. Under 18s: parent/guardian involvement.
+- [x] Sources and further reading section on every pillar, supporting and blog page (3–5 linked references to published research per page, matched to the topic — e.g. tendon-loading research on knee-pain pages, youth resistance-training guidance on the teens page), plus an honest disclaimer: general training information, not medical advice. Persistent pain: see a qualified professional. Under 18s: parent/guardian involvement. The author byline and author box were removed at the user's request on 2026-12-13 and replaced with these real article sources.
 
 ### Pages built / retitled
 
@@ -84,7 +84,7 @@ Tie each post to a video you are already making: publish the video, then the pos
 - Week 3: "Guard vs centre jump training: what actually differs" — link /vertical-jump-by-position
 - Week 4: "Six-week jump block: what I changed and what I learned" (honest process post, your own training, no invented results) — link /blog/how-long-does-it-take-to-improve-your-vertical
 
-Rules for every post: one keyword, 800+ words, FAQ, author box, links to pillar + /test + /build, update sitemap lastmod, request indexing.
+Rules for every post: one keyword, 800+ words, FAQ, sources and further reading section citing real published research, links to pillar + /test + /build, update sitemap lastmod, request indexing.
 
 ## 4. Backlink plan (no paid or spam links)
 
