@@ -59,7 +59,7 @@
     quizEl.querySelectorAll('.opt').forEach(function (btn) {
       btn.addEventListener('click', function () {
         answers[q.key] = btn.getAttribute('data-v');
-        answers.email = email; VERTLAB.saveQuiz(answers);
+        VERTLAB.saveQuiz(answers);
         render();
       });
     });
@@ -129,7 +129,7 @@
     var under18 = answers.ageBand === '13-15' || answers.ageBand === '16-18';
     if (under18 && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(parentEmail)) { note.textContent = 'Please add a parent / guardian email (you are under 18).'; return; }
     var payload = { firstName: firstName, email: email, parentEmail: parentEmail || null, marketing: document.getElementById('marketing').checked, answers: answers, result: score(answers), utm: VERTLAB.utm() };
-    answers.email = email; VERTLAB.saveQuiz(answers);
+    answers.email = email; if (window.VERTLAB) { VERTLAB.track('questionnaire_complete'); VERTLAB.track('email_capture'); } VERTLAB.saveQuiz(answers);
     // Fire-and-forget: show the result immediately, whatever happens.
     saveLead(payload);
     showResult(payload);

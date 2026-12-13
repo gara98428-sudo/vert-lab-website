@@ -41,7 +41,7 @@
     $('payBtn').disabled = true;
     $('payBtn').textContent = 'Starting secure checkout…';
     $('payNote').textContent = '';
-    fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
+    if (window.VERTLAB) VERTLAB.track('checkout_start'); fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
       .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
       .then(function (res) {
         if (res.ok && res.j.url) { location.href = res.j.url; return; }

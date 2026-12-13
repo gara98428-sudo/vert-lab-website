@@ -36,11 +36,18 @@
     offer: function () { return offer; },
     prices: { base: 1700, standard: 2700, strength: 1200, nutrition: 600 },
     totalPence: function (addStrength, addNutrition) { return offer.basePence + (addStrength ? 1200 : 0) + (addNutrition ? 600 : 0); },
-    fmt: fmt
+    fmt: fmt,
+    track: function (type) {
+      try { fetch('/api/event', { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true, body: JSON.stringify({ type: type, utm: utm }) }).catch(function () {}); } catch (e) {}
+    }
   };
   document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('[data-year]').forEach(function (el) { el.textContent = new Date().getFullYear(); });
     applyOffer();
+    window.VERTLAB.track('visit');
+    if (/\/test/.test(location.pathname)) window.VERTLAB.track('questionnaire_start');
+    if (/\/build/.test(location.pathname)) window.VERTLAB.track('checkout_view');
+    if (/\/taster/.test(location.pathname)) window.VERTLAB.track('taster_view');
     fetch('/api/offer').then(function (r) { return r.json(); }).then(function (j) {
       if (j && j.ok) { offer = j; window.VERTLAB.prices.base = j.basePence; applyOffer(); }
     }).catch(function () {});
