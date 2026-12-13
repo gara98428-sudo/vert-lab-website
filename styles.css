@@ -240,3 +240,14 @@ figure.diagram-wrap figcaption{color:var(--muted);font-size:.9rem;margin-top:8px
 .table-wrap{overflow-x:auto;margin:16px 0}
 .table-wrap table{min-width:560px}
 @media(min-width:720px){footer.site .cols{grid-template-columns:2fr 1fr 1fr 1fr}}
+
+/* BabyLoveGrowth article body */
+.article-body img{max-width:100%;height:auto;border-radius:12px}
+.article-body iframe{max-width:100%;aspect-ratio:16/9;width:100%;border:0;border-radius:12px}
+.article-body table{width:100%;border-collapse:collapse;margin:20px 0;display:block;overflow-x:auto}
+.article-body th,.article-body td{border:1px solid var(--line);padding:10px 12px;text-align:left}
+.article-body blockquote{border-left:4px solid var(--accent);margin:24px 0;padding:4px 0 4px 18px;color:var(--muted)}
+.article-body figure{margin:24px 0}
+.article-body figcaption{color:var(--muted);font-size:.9rem;margin-top:8px}
+.article-body pre{overflow-x:auto;background:var(--surface);padding:16px;border-radius:12px}
+.article-body a{color:var(--accent)}
