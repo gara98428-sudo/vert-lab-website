@@ -16,7 +16,7 @@ export async function onRequestGet(context) {
   const urls = [];
   STATIC_URLS.forEach(function (path) {
     seen.add(path);
-    urls.push({ loc: 'https://vertlab.co.uk' + path, lastmod: '2026-12-13' });
+    urls.push({ loc: 'https://vertlab.co.uk' + path, lastmod: '2026-12-18' });
   });
   apiArticles.concat(STATIC_POSTS).forEach(function (p) {
     const path = '/blog/' + p.slug;

@@ -10,16 +10,16 @@
 <meta property="og:title" content="Your Free Taster Session | VERT LAB">
 <meta property="og:description" content="Your VERT LAB free taster session. Stop copying generic jump workouts. Get a custom build.">
 <meta property="og:url" content="https://vertlab.co.uk/taster">
-<meta property="og:image" content="https://vertlab.co.uk/og-image.svg">
+<meta property="og:image" content="https://vertlab.co.uk/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Your Free Taster Session | VERT LAB">
 <meta name="twitter:description" content="Your VERT LAB free taster session. Stop copying generic jump workouts. Get a custom build.">
-<meta name="twitter:image" content="https://vertlab.co.uk/og-image.svg">
+<meta name="twitter:image" content="https://vertlab.co.uk/og-image.png">
 <meta name="robots" content="noindex, nofollow">
 <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-<header class="site"><nav class="nav"><a class="logo" href="/">VERT <span>LAB</span></a><div class="nav-links"><a href="/test.html">Free taster</a><a class="btn" href="/build.html">Your other 5 weeks</a></div></nav></header>
+<header class="site"><nav class="nav"><a class="logo" href="/">VERT <span>LAB</span></a><div class="nav-links"><a href="/test">Free taster</a><a class="btn" href="/build">Your other 5 weeks</a></div></nav></header>
 <main><section><div class="wrap" style="max-width:820px">
 <div id="taster"><p class="muted">Loading your taster session…</p></div>
 <div class="price-box" style="margin-top:24px">
@@ -27,17 +27,17 @@
 <p class="big" data-offer-price>£17</p>
 <p data-offer-line>Founding athlete price for the first 20 paid buyers, then £27.</p>
 <p><strong>14-day fit guarantee:</strong> if the plan doesn't fit you, we'll rebuild it or refund you.</p>
-<p><a class="btn" href="/build.html">Build my custom plan</a></p>
+<p><a class="btn" href="/build">Build my custom plan</a></p>
 <p class="small muted">One-off payment. No subscription. No guaranteed inches.</p>
 </div>
 </div></section></main>
-<footer class="site"><div class="wrap"><p class="small muted">© <span data-year>2026</span> VERT LAB · BUILT TO ELEVATE. · <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a> · <a href="/refund.html">Refunds</a></p></div></footer>
-<script src="/main.js"></script>
+<footer class="site"><div class="wrap"><p class="small muted">© <span data-year>2026</span> VERT LAB · BUILT TO ELEVATE. · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/refund">Refunds</a></p></div></footer>
+<script src="/main.js" defer></script>
 <script>
 (function(){
   var data = new URLSearchParams(location.search).get('data') || '';
   fetch('/api/taster?data=' + encodeURIComponent(data)).then(function(r){return r.json();}).then(function(j){
-    document.getElementById('taster').innerHTML = j.ok ? j.html : '<div class="notice warn">This taster link could not be read. Take the free test again.</div><p><a class="btn" href="/test.html">Get your free taster</a></p>';
+    document.getElementById('taster').innerHTML = j.ok ? j.html : '<div class="notice warn">This taster link could not be read. Take the free test again.</div><p><a class="btn" href="/test">Get your free taster</a></p>';
   }).catch(function(){ document.getElementById('taster').innerHTML = '<div class="notice warn">Could not load your taster. Check your email attachment or take the free test again.</div>'; });
 })();
 </script>

@@ -23,27 +23,53 @@ export async function onRequestGet(context) {
     });
   }
   const seoTitle = SEO_TITLE_OVERRIDES[article.slug || slug] || article.title;
+  let metaDesc = article.meta_description || '';
+  if (metaDesc.length > 155) metaDesc = metaDesc.slice(0, 152).replace(/\s+\S*$/, '') + '…';
   const canonical = 'https://vertlab.co.uk/blog/' + encodeURIComponent(article.slug || slug);
   let head = '<meta property="og:type" content="article">'
     + '<meta property="og:title" content="' + esc(seoTitle) + '">'
-    + '<meta property="og:description" content="' + esc(article.meta_description || '') + '">'
+    + '<meta property="og:description" content="' + esc(metaDesc) + '">'
     + '<meta property="og:url" content="' + esc(canonical) + '">'
     + (article.hero_image_url ? '<meta property="og:image" content="' + esc(article.hero_image_url) + '">' : '')
     + '<meta name="twitter:card" content="summary_large_image">'
     + '<meta name="twitter:title" content="' + esc(seoTitle) + '">'
-    + '<meta name="twitter:description" content="' + esc(article.meta_description || '') + '">'
+    + '<meta name="twitter:description" content="' + esc(metaDesc) + '">'
     + (article.hero_image_url ? '<meta name="twitter:image" content="' + esc(article.hero_image_url) + '">' : '');
   if (!article.jsonLd) {
     head += '<script type="application/ld+json">' + JSON.stringify({
       '@context': 'https://schema.org', '@type': 'Article',
-      headline: article.title, description: article.meta_description || '',
+      headline: article.title, description: metaDesc,
       image: article.hero_image_url || undefined,
       datePublished: article.published_at, dateModified: article.updated_at, url: canonical,
+      author: { '@type': 'Organization', name: 'VERT LAB', url: 'https://vertlab.co.uk/' },
+      publisher: { '@type': 'Organization', name: 'VERT LAB', url: 'https://vertlab.co.uk/' },
     }) + '</script>';
   }
-  // content_html is first-party, cleaned by BabyLoveGrowth, and already
-  // contains the H1, hero image and JSON-LD. Render raw, add nothing.
-  const body = '<article class="article-body">' + (article.content_html || '') + '</article>'
+  // content_html is first-party and already contains the H1, hero image and
+  // JSON-LD. Enrich that JSON-LD (brand author/publisher, description,
+  // image, dates) and give images alt text + dimensions; nothing else changes.
+  let content = article.content_html || '';
+  content = content.replace(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/, function (m, json) {
+    try {
+      const data = JSON.parse(json);
+      const org = { '@type': 'Organization', name: 'VERT LAB', url: 'https://vertlab.co.uk/' };
+      const items = Array.isArray(data) ? data : [data];
+      items.forEach(function (d) {
+        if (d && (d['@type'] === 'Article' || d['@type'] === 'BlogPosting')) {
+          if (!d.author) d.author = org;
+          if (!d.publisher) d.publisher = org;
+          if (!d.description && article.meta_description) d.description = article.meta_description;
+          if (!d.image && article.hero_image_url) d.image = article.hero_image_url;
+          if (!d.dateModified && (article.updated_at || d.datePublished)) d.dateModified = article.updated_at || d.datePublished;
+          if (!d.datePublished && article.published_at) d.datePublished = article.published_at;
+        }
+      });
+      return '<script type="application/ld+json">' + JSON.stringify(data) + '<\/script>';
+    } catch (e) { return m; }
+  });
+  content = content.replace(/<img(?![^>]*\balt=)/g, '<img alt="' + esc(article.title || 'VERT LAB article') + '"');
+  content = content.replace(/<img(?![^>]*\bwidth=)/g, '<img width="1200" height="675" loading="lazy"');
+  const body = '<article class="article-body">' + content + '</article>'
     + '<div class="callout"><h2>Find your limiter</h2><p>Take the free test and get a taster session built around your position, equipment and pain.</p><p><a class="btn" href="/test">Get your free taster</a></p></div>';
-  return new Response(shell(seoTitle, article.meta_description || '', canonical, body, head, article.languageCode || 'en-GB'), { headers: CACHE_HEADERS });
+  return new Response(shell(seoTitle, metaDesc, canonical, body, head, article.languageCode || 'en-GB'), { headers: CACHE_HEADERS });
 }

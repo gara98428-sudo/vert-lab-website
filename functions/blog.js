@@ -11,7 +11,7 @@ export async function onRequestGet(context) {
   const cards = posts.length ? posts.map(function (p) {
     const date = p.published_at ? new Date(p.published_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
     return '<article class="card">'
-      + (p.hero_image_url ? '<img src="' + esc(p.hero_image_url) + '" alt="" loading="lazy" style="max-width:100%;border-radius:12px">' : '')
+      + (p.hero_image_url ? '<img src="' + esc(p.hero_image_url) + '" alt="' + esc(p.title) + '" width="1200" height="675" loading="lazy" style="max-width:100%;height:auto;border-radius:12px">' : '')
       + (date ? '<p class="small muted"><time datetime="' + esc(p.published_at) + '">' + esc(date) + '</time></p>' : '')
       + '<h2><a href="/blog/' + encodeURIComponent(p.slug) + '">' + esc(p.title) + '</a></h2>'
       + '<p>' + esc(p.meta_description || p.excerpt || '') + '</p></article>';
@@ -23,7 +23,7 @@ export async function onRequestGet(context) {
   const head = '<meta property="og:type" content="website"><meta property="og:site_name" content="VERT LAB">'
     + '<meta property="og:title" content="Vertical Jump Blog | VERT LAB">'
     + '<meta property="og:description" content="Practical vertical jump training for basketball players 13+: strength, power, mechanics, knee pain and plateaus. No guaranteed inches.">'
-    + '<meta property="og:url" content="https://vertlab.co.uk/blog"><meta property="og:image" content="https://vertlab.co.uk/og-image.svg">'
+    + '<meta property="og:url" content="https://vertlab.co.uk/blog"><meta property="og:image" content="https://vertlab.co.uk/og-image.png">'
     + '<meta name="twitter:card" content="summary_large_image">';
   return new Response(shell('Vertical Jump Blog | VERT LAB', 'Practical vertical jump training for basketball players 13+: strength, power, mechanics, knee pain and plateaus. No guaranteed inches.', 'https://vertlab.co.uk/blog', body, head), { headers: CACHE_HEADERS });
 }
