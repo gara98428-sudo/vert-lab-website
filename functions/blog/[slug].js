@@ -35,14 +35,19 @@ export async function onRequestGet(context) {
     + '<meta name="twitter:title" content="' + esc(seoTitle) + '">'
     + '<meta name="twitter:description" content="' + esc(metaDesc) + '">'
     + (article.hero_image_url ? '<meta name="twitter:image" content="' + esc(article.hero_image_url) + '">' : '');
+  const orgSchema = {
+    '@type': 'Organization', name: 'VERT LAB', url: 'https://vertlab.co.uk/',
+    logo: { '@type': 'ImageObject', url: 'https://vertlab.co.uk/og-image.png', width: 1200, height: 630 },
+  };
   if (!article.jsonLd) {
     head += '<script type="application/ld+json">' + JSON.stringify({
       '@context': 'https://schema.org', '@type': 'Article',
       headline: article.title, description: metaDesc,
-      image: article.hero_image_url || undefined,
+      image: article.hero_image_url ? { '@type': 'ImageObject', url: article.hero_image_url } : undefined,
       datePublished: article.published_at, dateModified: article.updated_at, url: canonical,
-      author: { '@type': 'Organization', name: 'VERT LAB', url: 'https://vertlab.co.uk/' },
-      publisher: { '@type': 'Organization', name: 'VERT LAB', url: 'https://vertlab.co.uk/' },
+      mainEntityOfPage: { '@type': 'WebPage', '@id': canonical },
+      author: orgSchema,
+      publisher: orgSchema,
     }) + '</script>';
   }
   // content_html is first-party and already contains the H1, hero image and
@@ -52,14 +57,16 @@ export async function onRequestGet(context) {
   content = content.replace(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/, function (m, json) {
     try {
       const data = JSON.parse(json);
-      const org = { '@type': 'Organization', name: 'VERT LAB', url: 'https://vertlab.co.uk/' };
       const items = Array.isArray(data) ? data : [data];
       items.forEach(function (d) {
         if (d && (d['@type'] === 'Article' || d['@type'] === 'BlogPosting')) {
-          if (!d.author) d.author = org;
-          if (!d.publisher) d.publisher = org;
+          d.author = orgSchema;
+          d.publisher = orgSchema;
           if (!d.description && article.meta_description) d.description = article.meta_description;
-          if (!d.image && article.hero_image_url) d.image = article.hero_image_url;
+          if (typeof d.image === 'string') d.image = { '@type': 'ImageObject', url: d.image };
+          if (!d.image && article.hero_image_url) d.image = { '@type': 'ImageObject', url: article.hero_image_url };
+          if (typeof d.mainEntityOfPage === 'string') d.mainEntityOfPage = { '@type': 'WebPage', '@id': d.mainEntityOfPage };
+          if (!d.mainEntityOfPage) d.mainEntityOfPage = { '@type': 'WebPage', '@id': canonical };
           if (!d.dateModified && (article.updated_at || d.datePublished)) d.dateModified = article.updated_at || d.datePublished;
           if (!d.datePublished && article.published_at) d.datePublished = article.published_at;
         }

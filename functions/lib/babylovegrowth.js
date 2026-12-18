@@ -71,6 +71,6 @@ export function shell(title, description, canonical, body, extraHead, lang) {
     + '<footer class="site"><div class="wrap"><div class="cols"><div><a class="logo" href="/">VERT <span>LAB</span></a><p class="muted small">BUILT TO ELEVATE.<br>Contact: support@vertlab.co.uk</p></div>'
     + '<div><strong>Product</strong><a href="/test">Free taster</a><a href="/build">Custom build</a></div>'
     + '<div><strong>Guides</strong><a href="/how-to-jump-higher">How to jump higher</a><a href="/blog">Blog</a><a href="/test">Find your limiter</a></div>'
-    + '<div><strong>Help</strong><a href="/refund">Refund policy</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a></div></div>'
+    + '<div><strong>Help</strong><a href="/team">Teams &amp; clubs</a><a href="/results">Results</a><a href="/refund">Refund policy</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a></div></div>'
     + '<p class="small muted fine">© 2026 VERT LAB. vertlab.co.uk</p></div></footer></body></html>';
 }
