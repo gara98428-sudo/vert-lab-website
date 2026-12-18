@@ -66,11 +66,11 @@ export function shell(title, description, canonical, body, extraHead, lang) {
     + '<link rel="canonical" href="' + esc(canonical) + '">' + (extraHead || '')
     + '<link rel="stylesheet" href="/styles.css"></head><body>'
     + '<header class="site"><nav class="nav"><a class="logo" href="/">VERT <span>LAB</span></a>'
-    + '<div class="nav-links"><a href="/test.html">Free taster</a><a href="/how-to-jump-higher">Guides</a><a href="/blog">Blog</a><a href="/build.html">Custom build</a><a class="btn" href="/test.html">Get your free taster</a></div></nav></header>'
+    + '<div class="nav-links"><a href="/test">Free taster</a><a href="/how-to-jump-higher">Guides</a><a href="/blog">Blog</a><a href="/build">Custom build</a><a class="btn" href="/test">Get your free taster</a></div></nav></header>'
     + '<main><section><div class="wrap article">' + body + '</div></section></main>'
     + '<footer class="site"><div class="wrap"><div class="cols"><div><a class="logo" href="/">VERT <span>LAB</span></a><p class="muted small">BUILT TO ELEVATE.<br>Contact: support@vertlab.co.uk</p></div>'
-    + '<div><strong>Product</strong><a href="/test.html">Free taster</a><a href="/build.html">Custom build</a></div>'
+    + '<div><strong>Product</strong><a href="/test">Free taster</a><a href="/build">Custom build</a></div>'
     + '<div><strong>Guides</strong><a href="/how-to-jump-higher">How to jump higher</a><a href="/blog">Blog</a><a href="/test">Find your limiter</a></div>'
-    + '<div><strong>Help</strong><a href="/refund.html">Refund policy</a><a href="/terms.html">Terms</a><a href="/privacy.html">Privacy</a></div></div>'
+    + '<div><strong>Help</strong><a href="/refund">Refund policy</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a></div></div>'
     + '<p class="small muted fine">© 2026 VERT LAB. vertlab.co.uk</p></div></footer></body></html>';
 }
