@@ -69,6 +69,8 @@ export async function onRequestGet(context) {
   });
   content = content.replace(/<img(?![^>]*\balt=)/g, '<img alt="' + esc(article.title || 'VERT LAB article') + '"');
   content = content.replace(/<img(?![^>]*\bwidth=)/g, '<img width="1200" height="675" loading="lazy"');
+  content = content.replace(/href="\/(index)\.html"/g, 'href="/"')
+    .replace(/href="\/?([a-z0-9\-\/]+)\.html(\?[^"]*)?"/g, function (m, p, q) { return 'href="/' + p + (q || '') + '"'; });
   const body = '<article class="article-body">' + content + '</article>'
     + '<div class="callout"><h2>Find your limiter</h2><p>Take the free test and get a taster session built around your position, equipment and pain.</p><p><a class="btn" href="/test">Get your free taster</a></p></div>';
   return new Response(shell(seoTitle, metaDesc, canonical, body, head, article.languageCode || 'en-GB'), { headers: CACHE_HEADERS });
