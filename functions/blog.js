@@ -21,9 +21,9 @@ export async function onRequestGet(context) {
     + '<div class="post-list">' + cards + '</div>'
     + '<div class="callout"><h2>Not sure where to start?</h2><p>Take the <a href="/test">free test</a> to find your limiter and get a free taster session.</p><p><a class="btn" href="/test">Get your free taster</a></p></div>';
   const head = '<meta property="og:type" content="website"><meta property="og:site_name" content="VERT LAB">'
-    + '<meta property="og:title" content="Vertical Jump Blog | VERT LAB">'
+    + '<meta property="og:title" content="Vertical Jump Training Blog & Guides | VERT LAB">'
     + '<meta property="og:description" content="Practical vertical jump training for basketball players 13+: strength, power, mechanics, knee pain and plateaus. No guaranteed inches.">'
     + '<meta property="og:url" content="https://vertlab.co.uk/blog"><meta property="og:image" content="https://vertlab.co.uk/og-image.png">'
     + '<meta name="twitter:card" content="summary_large_image">';
-  return new Response(shell('Vertical Jump Blog | VERT LAB', 'Practical vertical jump training for basketball players 13+: strength, power, mechanics, knee pain and plateaus. No guaranteed inches.', 'https://vertlab.co.uk/blog', body, head), { headers: CACHE_HEADERS });
+  return new Response(shell('Vertical Jump Training Blog & Guides | VERT LAB', 'Practical vertical jump training for basketball players 13+: strength, power, mechanics, knee pain and plateaus. No guaranteed inches.', 'https://vertlab.co.uk/blog', body, head), { headers: CACHE_HEADERS });
 }
