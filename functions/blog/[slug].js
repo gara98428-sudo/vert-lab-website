@@ -35,17 +35,14 @@ export async function onRequestGet(context) {
     + '<meta name="twitter:title" content="' + esc(seoTitle) + '">'
     + '<meta name="twitter:description" content="' + esc(metaDesc) + '">'
     + (article.hero_image_url ? '<meta name="twitter:image" content="' + esc(article.hero_image_url) + '">' : '');
-  const orgSchema = {
-    '@type': 'Organization', name: 'VERT LAB', url: 'https://vertlab.co.uk/',
-    logo: { '@type': 'ImageObject', url: 'https://vertlab.co.uk/og-image.png', width: 1200, height: 630 },
-  };
+  const orgSchema = { '@type': 'Organization', name: 'VERT LAB', url: 'https://vertlab.co.uk/' };
   if (!article.jsonLd) {
     head += '<script type="application/ld+json">' + JSON.stringify({
       '@context': 'https://schema.org', '@type': 'Article',
       headline: article.title, description: metaDesc,
-      image: article.hero_image_url ? { '@type': 'ImageObject', url: article.hero_image_url } : undefined,
+      image: article.hero_image_url || undefined,
       datePublished: article.published_at, dateModified: article.updated_at, url: canonical,
-      mainEntityOfPage: { '@type': 'WebPage', '@id': canonical },
+      mainEntityOfPage: canonical,
       author: orgSchema,
       publisher: orgSchema,
     }) + '</script>';
@@ -63,10 +60,10 @@ export async function onRequestGet(context) {
           d.author = orgSchema;
           d.publisher = orgSchema;
           if (!d.description && article.meta_description) d.description = article.meta_description;
-          if (typeof d.image === 'string') d.image = { '@type': 'ImageObject', url: d.image };
-          if (!d.image && article.hero_image_url) d.image = { '@type': 'ImageObject', url: article.hero_image_url };
-          if (typeof d.mainEntityOfPage === 'string') d.mainEntityOfPage = { '@type': 'WebPage', '@id': d.mainEntityOfPage };
-          if (!d.mainEntityOfPage) d.mainEntityOfPage = { '@type': 'WebPage', '@id': canonical };
+          if (d.image && typeof d.image === 'object' && d.image.url) d.image = d.image.url;
+          if (!d.image && article.hero_image_url) d.image = article.hero_image_url;
+          if (d.mainEntityOfPage && typeof d.mainEntityOfPage === 'object' && d.mainEntityOfPage['@id']) d.mainEntityOfPage = d.mainEntityOfPage['@id'];
+          if (!d.mainEntityOfPage) d.mainEntityOfPage = canonical;
           if (!d.dateModified && (article.updated_at || d.datePublished)) d.dateModified = article.updated_at || d.datePublished;
           if (!d.datePublished && article.published_at) d.datePublished = article.published_at;
         }

@@ -1,0 +1,30 @@
+# Utility pages: X-Robots-Tag matches the HTML meta robots exactly
+# (noindex, nofollow) so header and meta never conflict.
+/admin
+  X-Robots-Tag: noindex, nofollow
+/admin.html
+  X-Robots-Tag: noindex, nofollow
+/beta
+  X-Robots-Tag: noindex, nofollow
+/beta.html
+  X-Robots-Tag: noindex, nofollow
+/cancel
+  X-Robots-Tag: noindex, nofollow
+/cancel.html
+  X-Robots-Tag: noindex, nofollow
+/dashboard
+  X-Robots-Tag: noindex, nofollow
+/dashboard.html
+  X-Robots-Tag: noindex, nofollow
+/programme
+  X-Robots-Tag: noindex, nofollow
+/programme.html
+  X-Robots-Tag: noindex, nofollow
+/success
+  X-Robots-Tag: noindex, nofollow
+/success.html
+  X-Robots-Tag: noindex, nofollow
+/taster
+  X-Robots-Tag: noindex, nofollow
+/taster.html
+  X-Robots-Tag: noindex, nofollow
