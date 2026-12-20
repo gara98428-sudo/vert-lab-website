@@ -77,20 +77,41 @@
   preview();
 
   var lastTotalText = '';
+  var lastPence = null;
+  var rollRaf = null;
+  function rollTotal(fromP, toP) {
+    // Price ROLLS to the new total (300ms, interruptible), never jumps.
+    if (rollRaf) cancelAnimationFrame(rollRaf);
+    var el = $('total');
+    var stickyEl = $('stickyTotal');
+    if (UI.reducedMotion || fromP === null || fromP === toP) {
+      el.textContent = VERTLAB.fmt(toP);
+      if (stickyEl) stickyEl.textContent = VERTLAB.fmt(toP);
+      return;
+    }
+    var start = null;
+    function frame(ts) {
+      if (!start) start = ts;
+      var t = Math.min(1, (ts - start) / 300);
+      var eased = 1 - Math.pow(1 - t, 3); // ease-out cubic
+      var shown = VERTLAB.fmt(Math.round(fromP + (toP - fromP) * eased));
+      el.textContent = shown;
+      if (stickyEl) stickyEl.textContent = shown;
+      if (t < 1) rollRaf = requestAnimationFrame(frame);
+      else rollRaf = null;
+    }
+    rollRaf = requestAnimationFrame(frame);
+  }
   function total() {
     var p = VERTLAB.totalPence($('addStrength').checked, $('addNutrition').checked);
     var text = VERTLAB.fmt(p);
-    $('total').textContent = text;
-    if (lastTotalText && lastTotalText !== text && !(UI.reducedMotion)) {
-      $('total').classList.remove('total-rolling');
-      void $('total').offsetWidth;
-      $('total').classList.add('total-rolling');
-    }
+    rollTotal(lastPence, p);
+    lastPence = p;
     lastTotalText = text;
     if (!$('payBtn').dataset.busy) $('payBtn').textContent = 'Pay ' + text;
     var stickyTotal = $('stickyTotal');
     var stickyBtn = $('stickyPayBtn');
-    if (stickyTotal) stickyTotal.textContent = text;
+    if (stickyTotal && !rollRaf) stickyTotal.textContent = text;
     if (stickyBtn && !stickyBtn.dataset.busy) stickyBtn.textContent = 'Pay ' + text;
     // Honest founding line in the sticky bar, from the live offer only.
     var offer = VERTLAB.offer ? VERTLAB.offer() : null;
@@ -103,7 +124,17 @@
     return p;
   }
   ['addStrength', 'addNutrition'].forEach(function (id) {
-    $(id).addEventListener('change', function () { total(); saveDraft(); });
+    $(id).addEventListener('change', function () {
+      total(); saveDraft();
+      var tile = $(id).closest ? $(id).closest('.addon') : null;
+      if (tile && tile.animate && !UI.reducedMotion) {
+        tile.animate([
+          { transform: 'scale(.98)' },
+          { transform: 'scale(1.015)', offset: 0.55 },
+          { transform: 'scale(1)' }
+        ], { duration: 320, easing: 'cubic-bezier(.32,.72,0,1)' });
+      }
+    });
   });
   document.addEventListener('vertlab:offer', total);
   total();

@@ -288,7 +288,7 @@
       var revealEls = $$('.card, .price-box, .callout, .steps li');
       revealEls.forEach(function (el, i) {
         el.classList.add('reveal');
-        el.style.transitionDelay = Math.min((i % 3) * 70, 210) + 'ms';
+        el.style.transitionDelay = Math.min(i, 8) * 40 + 'ms';
       });
       var rio = new IntersectionObserver(function (entries) {
         entries.forEach(function (en) {
@@ -572,7 +572,7 @@
         if (progress) {
           var h = document.documentElement;
           var max = h.scrollHeight - h.clientHeight;
-          progress.style.width = (max > 0 ? Math.min(100, (h.scrollTop / max) * 100) : 0) + '%';
+          progress.style.transform = 'scaleX(' + (max > 0 ? Math.min(1, h.scrollTop / max) : 0) + ')';
         }
       });
     }
@@ -714,13 +714,22 @@
         else if (e.target && (e.target.id === 'nextBtn' || e.target.classList.contains('opt'))) direction = 'next';
       }, true);
       if (quiz) {
+        var quizAnim = null;
         new MutationObserver(function () {
-          var first = quiz.firstElementChild;
-          if (!first) return;
-          quiz.classList.remove('quiz-stage', 'from-back');
-          void quiz.offsetWidth;
-          quiz.classList.add('quiz-stage');
-          if (direction === 'back') quiz.classList.add('from-back');
+          if (!quiz.firstElementChild || reduced || !quiz.animate) return;
+          if (quizAnim) quizAnim.cancel(); // interruptible: never queue behind a step
+          var dx = direction === 'back' ? -28 : 28;
+          quizAnim = quiz.animate([
+            { opacity: 0, transform: 'translateX(' + dx + 'px)' },
+            { opacity: 1, transform: 'translateX(0)' }
+          ], { duration: 300, easing: 'cubic-bezier(.23,1,.32,1)' });
+          // Options stagger in behind the question (40ms, capped).
+          Array.prototype.forEach.call(quiz.querySelectorAll('.opt'), function (opt, i) {
+            if (opt.animate) opt.animate([
+              { opacity: 0, transform: 'translateY(10px)' },
+              { opacity: 1, transform: 'translateY(0)' }
+            ], { duration: 260, delay: Math.min(i, 8) * 40, easing: 'cubic-bezier(.23,1,.32,1)', fill: 'backwards' });
+          });
         }).observe(quiz, { childList: true });
       }
       var result = document.getElementById('result');

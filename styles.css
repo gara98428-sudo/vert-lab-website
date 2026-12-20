@@ -582,7 +582,7 @@ input:focus,select:focus,textarea:focus{border-color:rgba(163,230,53,.65);box-sh
 .post-list .card img{border-radius:18px!important;margin-bottom:16px}
 .post-list .card h2{font-size:1.42rem}
 .search-wrap input[type=search]{border-radius:999px;background:rgba(255,255,255,.05);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-.filter-chip{background:rgba(255,255,255,.045);border:1px solid var(--hair);min-height:44px;transition:all .3s var(--ease)}
+.filter-chip{background:rgba(255,255,255,.045);border:1px solid var(--hair);min-height:44px;transition:border-color .3s var(--ease),background-color .3s var(--ease)}
 .filter-chip:hover{border-color:rgba(163,230,53,.5)}
 .filter-chip.chip-active{background:var(--accent);border-color:var(--accent);box-shadow:0 8px 24px rgba(163,230,53,.22)}
 .no-results,.recent-guides{background:rgba(255,255,255,.035);border:1px solid var(--hair2)}
@@ -704,3 +704,94 @@ th{background:rgba(255,255,255,.05);font-size:.82rem;letter-spacing:.08em;text-t
 @media print{header.site,header.site-header,.gradual-blur,.reading-progress,.sticky-cta,.sticky-pay{display:none!important}body{overflow:visible}}
 @media(max-width:720px){body:not(.js-menu) header.site .nav{flex-wrap:wrap;justify-content:center}body:not(.js-menu) .nav-links{flex-wrap:wrap;justify-content:center}}
 @media print{.reveal{opacity:1!important;filter:none!important;transform:none!important}.aurora,.tilt-glare{display:none!important}}
+
+/* ===== Motion + density fix pass (20 Dec 2026, research-ranked) =====
+   Tokens: press 120ms, ease-out (.23,1,.32,1), iOS sheet (.32,.72,0,1),
+   view 300ms, exits faster, stagger 40ms capped. Transform/opacity only. */
+:root{
+  --ease-out:cubic-bezier(.23,1,.32,1);
+  --ease-sheet:cubic-bezier(.32,.72,0,1);
+  --ease:var(--ease-sheet);
+  --dur-press:120ms; --dur-state:200ms; --dur-view:300ms; --dur-exit:200ms;
+}
+html{scroll-padding-top:96px;-webkit-tap-highlight-color:transparent}
+body{touch-action:manipulation}
+@media(max-width:720px){section{padding:80px 0}.hero{padding-top:64px}}
+/* Press feedback on everything tappable */
+.btn,.opt,.addon,.filter-chip,.menu-btn,.sheet-close,summary,.carousel-controls .btn,.sticky-cta,.sticky-pay button,.nav-links a,header.site-header nav a,.related li a,.recent-guides li a,.toc a{
+  transition:transform var(--dur-press) var(--ease-out),opacity var(--dur-press) var(--ease-out),background-color var(--dur-state) var(--ease-out),border-color var(--dur-state) var(--ease-out),color var(--dur-state) var(--ease-out);
+}
+.btn:active,.opt:active,.addon:active,.filter-chip:active,.menu-btn:active,summary:active,.sticky-cta:active,.sticky-pay button:active{transform:scale(.97)}
+.nav-links a:active,header.site-header nav a:active,.related li a:active,.recent-guides li a:active{transform:scale(.98);opacity:.85}
+.btn:disabled:active{transform:none}
+@media(hover:none){
+  .btn:hover,.card:hover,.bento-card:hover,.opt:hover,.related li a:hover,.recent-guides li a:hover{transform:none}
+  .tilt-glare{display:none}
+}
+/* Cross-document view transitions: pages stop teleporting (Safari 18.2+) */
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:vt-out var(--dur-exit) var(--ease-out) both}
+::view-transition-new(root){animation:vt-in var(--dur-view) var(--ease-out) both}
+@keyframes vt-out{to{opacity:0;transform:translateX(-18px)}}
+@keyframes vt-in{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
+/* Progress: scaleX, never width */
+.progress i{width:100%;transform:scaleX(0);transform-origin:left center;transition:transform 300ms var(--ease-out)}
+.reading-progress{width:100%;transform:scaleX(0);transform-origin:left center}
+.carousel-dots button{transition:transform 280ms var(--ease-sheet),background-color 200ms var(--ease-out)}
+.carousel-dots button.on{width:9px;transform:scaleX(2.9)}
+.filter-chip{transition:transform var(--dur-press) var(--ease-out),background-color var(--dur-state) var(--ease-out),border-color var(--dur-state) var(--ease-out),color var(--dur-state) var(--ease-out)}
+/* Reveal: shorter, no long blur */
+.reveal{filter:none;transform:translateY(14px);transition:opacity 360ms var(--ease-out),transform 360ms var(--ease-out)}
+.reveal.revealed{transform:none}
+/* Quiz: big tap tiles, WAAPI step slide (ui.js), result stagger capped */
+#quiz h2{font-size:clamp(1.7rem,5vw,2.3rem);line-height:1.12;margin:18px 0 20px}
+.options{gap:12px}
+.opt{min-height:64px;font-size:1.08rem;padding:20px 22px}
+.opt.selected{transform:scale(1.01)}
+.quiz-stage{animation:none}
+.result-stage>*{animation-duration:420ms}
+.result-stage>*:nth-child(2){animation-delay:40ms}.result-stage>*:nth-child(3){animation-delay:80ms}
+.result-stage>*:nth-child(4){animation-delay:120ms}.result-stage>*:nth-child(5){animation-delay:160ms}
+.result-stage>*:nth-child(6){animation-delay:200ms}.result-stage>*:nth-child(7){animation-delay:240ms}
+@keyframes result-rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+/* Sheet/menu: rise + dim, exit faster */
+.sheet-scrim{opacity:0;transition:opacity var(--dur-exit) var(--ease-out)}
+body.menu-open .sheet-scrim{opacity:1}
+@media(max-width:720px){
+  body.menu-open .nav-links{animation:sheet-up 360ms var(--ease-sheet)}
+  body.menu-open .nav-links a{animation-duration:300ms}
+  body.menu-open .nav-links a:nth-child(2){animation-delay:40ms}body.menu-open .nav-links a:nth-child(3){animation-delay:80ms}
+  body.menu-open .nav-links a:nth-child(4){animation-delay:120ms}body.menu-open .nav-links a:nth-child(5){animation-delay:160ms}
+  body.menu-open .nav-links a:nth-child(6){animation-delay:200ms}body.menu-open .nav-links a:nth-child(7){animation-delay:240ms}
+  body.menu-open .nav-links a:nth-child(8){animation-delay:280ms}
+}
+/* Toast slide+fade */
+.toast{transform:translateY(16px) scale(.98);transition:opacity 240ms var(--ease-out),transform 320ms var(--ease-sheet)}
+.toast.toast-in{transform:none}
+/* Skeleton shimmer (existing .skeleton) */
+.skeleton{border-radius:var(--radius)}
+.skeleton::after{animation-duration:1.6s}
+/* Density helpers */
+.hero-secondary{margin-top:14px}
+.hero-secondary a{color:var(--muted);font-weight:650;text-decoration:none;border-bottom:1px solid rgba(163,230,53,.4);padding-bottom:2px}
+.hero-secondary a:active{opacity:.7}
+.price-lines{list-style:none;padding:0;margin:22px 0;display:grid;gap:10px;color:var(--muted);font-size:1.02rem}
+.price-lines li::before{content:"✓ ";color:var(--accent);font-weight:800}
+.addon-details{margin-top:12px}
+.total-roll{font-variant-numeric:tabular-nums;display:inline-block;min-width:3.2ch}
+.sticky-total{font-variant-numeric:tabular-nums}
+/* Sticky bars never cover content */
+body.has-sticky-pay{padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
+@media(max-width:720px){
+  body{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+  body.has-sticky-bar{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
+  .sticky-cta{bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+}
+/* Focus rings stay visible */
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media (prefers-reduced-motion: reduce){
+  ::view-transition-old(root),::view-transition-new(root){animation:none}
+  .btn:active,.opt:active,.addon:active,summary:active{transform:scale(.99)}
+  .reveal{opacity:1;transform:none;transition:opacity 160ms linear}
+  .skeleton::after{animation:none}
+}

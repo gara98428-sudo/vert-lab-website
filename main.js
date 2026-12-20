@@ -20,11 +20,11 @@
     document.querySelectorAll('[data-offer-price]').forEach(function (el) { el.textContent = fmt(offer.basePence); });
     document.querySelectorAll('[data-offer-line]').forEach(function (el) {
       el.textContent = offer.founding
-        ? 'Founding athlete price for the first 20 paid buyers' + (offer.remaining !== null ? ' — ' + offer.remaining + ' left' : '') + ', then £27.'
+        ? 'First 20 paid buyers' + (offer.remaining !== null ? ' — ' + offer.remaining + ' left' : '') + ', then £27.'
         : '£27 one-off. No subscription.';
     });
     document.querySelectorAll('[data-offer-cta]').forEach(function (el) {
-      el.textContent = 'Build my custom plan — ' + fmt(offer.basePence);
+      el.textContent = 'Build mine — ' + fmt(offer.basePence);
     });
     document.dispatchEvent(new CustomEvent('vertlab:offer', { detail: offer }));
   }

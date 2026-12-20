@@ -45,7 +45,7 @@
 
   function render() {
     var q = QUESTIONS[step];
-    bar.style.width = Math.round((step / QUESTIONS.length) * 100) + '%';
+    bar.style.transform = 'scaleX(' + (step / QUESTIONS.length) + ')';
     stepLabel.textContent = 'Question ' + (step + 1) + ' of ' + QUESTIONS.length;
     var html = '<h2>' + q.q + '</h2><div class="options" role="radiogroup" aria-label="' + q.q + '">';
     q.options.forEach(function (opt) {
@@ -72,7 +72,7 @@
 
   function showGate() {
     quizEl.hidden = true;
-    bar.style.width = '100%';
+    bar.style.transform = 'scaleX(1)';
     stepLabel.textContent = 'Almost there — your result is ready';
     var gate = document.getElementById('gate');
     gate.hidden = false;
