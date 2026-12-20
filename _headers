@@ -28,3 +28,15 @@
   X-Robots-Tag: noindex, nofollow
 /taster.html
   X-Robots-Tag: noindex, nofollow
+
+# HTML must revalidate so redesigns reach phones immediately
+/
+  Cache-Control: public, max-age=0, must-revalidate
+/*.html
+  Cache-Control: public, max-age=0, must-revalidate
+/test
+  Cache-Control: public, max-age=0, must-revalidate
+/build
+  Cache-Control: public, max-age=0, must-revalidate
+/blog
+  Cache-Control: public, max-age=0, must-revalidate
