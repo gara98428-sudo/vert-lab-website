@@ -251,3 +251,152 @@ figure.diagram-wrap figcaption{color:var(--muted);font-size:.9rem;margin-top:8px
 .article-body figcaption{color:var(--muted);font-size:.9rem;margin-top:8px}
 .article-body pre{overflow-x:auto;background:var(--surface);padding:16px;border-radius:12px}
 .article-body a{color:var(--accent)}
+
+/* ===== UI/UX checklist layer (20 Dec 2026) — vanilla, phone-first ===== */
+/* #4 One primary button per page */
+.btn-primary{font-size:1.12rem;padding:17px 34px}
+.btn-quiet{background:transparent;color:var(--accent);border:1.5px solid var(--line);box-shadow:none;font-weight:700}
+.btn-quiet:hover{background:var(--accent-tint);border-color:var(--accent);box-shadow:none}
+.nav-links .btn-quiet{padding:8px 16px;font-size:.92rem}
+.btn-small{padding:10px 18px;font-size:.92rem}
+/* #12 Skeleton / reserved space: offer line never flashes or jumps */
+[data-offer-line]{min-height:1.6em}
+[data-offer-price]{display:inline-block;min-width:2.2ch}
+.post-list .card{min-height:150px}
+.skeleton{position:relative;overflow:hidden;background:var(--surface2)}
+.skeleton::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(163,230,53,.08),transparent);animation:skeleton-sweep 1.4s infinite}
+@keyframes skeleton-sweep{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+/* #1 Sticky action bars */
+@media(max-width:720px){body.has-sticky-bar{padding-bottom:84px}}
+.sticky-cta{transition:transform .25s ease,opacity .25s ease;padding-bottom:calc(15px + env(safe-area-inset-bottom,0px))}
+.sticky-cta.sticky-hidden{transform:translateY(140%);opacity:0;pointer-events:none}
+.sticky-pay{display:none}
+@media(max-width:720px){
+  .sticky-pay{display:flex;align-items:center;gap:12px;position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:30;background:rgba(16,23,16,.97);border:1.5px solid var(--accent);border-radius:999px;padding:8px 8px 8px 20px;box-shadow:0 12px 32px rgba(0,0,0,.55);transition:transform .25s ease,opacity .25s ease}
+  .sticky-pay.sticky-hidden{transform:translateY(150%);opacity:0;pointer-events:none}
+  .sticky-pay .sticky-total{font-weight:900;font-size:1.15rem;color:var(--accent);white-space:nowrap}
+  .sticky-pay .sticky-sub{display:block;font-size:.72rem;color:var(--muted);font-weight:600;line-height:1.2}
+  .sticky-pay button{flex:1;padding:13px 18px}
+  body.has-sticky-pay{padding-bottom:96px}
+}
+/* #2 Live preview on /build */
+.live-preview{background:linear-gradient(180deg,#182418,#121a12);border:1.5px solid var(--accent);border-radius:var(--radius-lg);padding:20px 22px;margin:20px 0}
+.live-preview h2{font-size:1.15rem;margin:0 0 6px}
+.live-preview .preview-line{font-weight:800;font-size:1.05rem;margin:0 0 6px}
+.live-preview ul{margin:8px 0 0;padding-left:20px;color:#dde7d8}
+.live-preview li{margin-bottom:4px}
+/* #3 Inline validation */
+.field-msg{min-height:1.35em;font-size:.9rem;margin:6px 0 0}
+.field-error{color:#fde68a;font-weight:700}
+.field-ok{color:var(--accent);font-weight:700}
+.field-tick{font-weight:900}
+.input-invalid{border-color:#eab308!important}
+.input-valid{border-color:var(--accent2)!important}
+/* #5/#6/#24 Blog search + filter chips */
+.blog-tools{margin:24px 0 8px}
+.search-wrap{position:relative;max-width:520px;transition:max-width .3s ease}
+.search-wrap:focus-within{max-width:100%}
+.search-wrap label{font-weight:800;margin-bottom:7px}
+.search-wrap input[type=search]{width:100%;padding:15px 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg2);color:var(--text);font-size:1rem}
+.search-wrap input[type=search]:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-tint);outline:none}
+.filter-bar{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 4px}
+.filter-chip{background:var(--surface);color:var(--muted);border:1.5px solid var(--line);border-radius:999px;padding:9px 16px;font-weight:700;cursor:pointer;font-size:.95rem;transition:border-color .15s ease,color .15s ease,background .15s ease}
+.filter-chip:hover{color:var(--text);border-color:var(--accent)}
+.filter-chip.chip-active{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+#filterToggle{display:none}
+@media(max-width:720px){
+  #filterToggle{display:inline-block;margin-top:14px}
+  .filter-bar{display:none}
+  .filter-bar.filter-open{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--bg2);border-top:2px solid var(--accent);border-radius:20px 20px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom,0px));margin:0;animation:sheet-up .38s cubic-bezier(.22,1.36,.36,1)}
+}
+@keyframes sheet-up{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.no-results{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;margin:20px 0;text-align:center}
+/* #9 Button progress + tick draw */
+.btn-spinner{display:inline-block;width:16px;height:16px;margin-right:9px;vertical-align:-3px;border:3px solid rgba(12,18,6,.3);border-top-color:var(--on-accent);border-radius:50%;animation:btn-spin .7s linear infinite}
+@keyframes btn-spin{to{transform:rotate(360deg)}}
+.tick-draw{width:22px;height:22px;vertical-align:-5px;margin-right:8px}
+.tick-draw path{stroke-dasharray:30;stroke-dashoffset:30;animation:tick-draw .55s ease forwards}
+@keyframes tick-draw{to{stroke-dashoffset:0}}
+.success-tick{color:var(--accent);margin:8px 0}
+.success-tick .tick-draw{width:64px;height:64px;margin:0}
+.success-tick .tick-draw path{stroke-width:2.4}
+/* #10 Accordion glide */
+details{transition:height .26s ease,border-color .15s ease}
+/* #11 Recently viewed */
+.recent-guides{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px;margin:32px 0}
+.recent-guides h2{font-size:1.1rem;margin-top:0}
+.recent-guides ul{list-style:none;padding:0;margin:0 0 14px}
+.recent-guides li{margin-bottom:9px}
+.recent-guides a{font-weight:700;text-decoration:none}
+.copy-link{margin-top:14px}
+/* #13 Header shrink */
+header.site{transition:padding .2s ease}
+header.site.header-shrunk .nav{padding-top:6px;padding-bottom:6px}
+header.site.header-shrunk .logo{font-size:1.1rem}
+.nav{transition:padding .2s ease}
+/* #14 Scroll reveal (JS-added classes only) */
+.reveal{opacity:0;transform:translateY(16px);transition:opacity .45s ease,transform .45s ease}
+.reveal.revealed{opacity:1;transform:none}
+/* #15 Nav underline sweep */
+.nav-links{position:relative}
+.nav-link{position:relative;padding:4px 0}
+.nav-link.nav-active{color:var(--text)}
+.nav-underline{position:absolute;left:0;bottom:-2px;height:3px;width:0;background:var(--accent);border-radius:2px;opacity:0;transition:transform .3s cubic-bezier(.22,1,.36,1),width .3s cubic-bezier(.22,1,.36,1),opacity .2s ease;pointer-events:none}
+@media(max-width:720px){.nav-underline{display:none}}
+/* #16 Spotlight border (desktop) */
+@media(pointer:fine){
+  .spotlight{position:relative}
+  .spotlight::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1.5px;background:radial-gradient(220px circle at var(--spot-x,50%) var(--spot-y,50%),rgba(163,230,53,.75),transparent 65%);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:0;transition:opacity .25s ease;pointer-events:none}
+  .spotlight:hover::before{opacity:1}
+}
+/* #17 Testimonials carousel */
+.testimonial-carousel{overflow:hidden;padding:8px 0 4px}
+.carousel-track{display:flex;transition:transform .45s cubic-bezier(.22,1,.36,1)}
+.carousel-slide{flex:0 0 86%;max-width:86%;margin:0 7%;transition:opacity .35s ease,transform .35s ease}
+.carousel-slide.slide-side{opacity:.38;transform:scale(.94)}
+.carousel-slide.slide-centre{opacity:1;transform:scale(1)}
+.carousel-controls{display:flex;gap:10px;align-items:center;justify-content:center;margin-top:14px}
+.carousel-status{color:var(--muted);font-size:.9rem;font-weight:700;min-width:110px;text-align:center}
+/* #18 Odometer-ish roll + badge pop */
+.total-roll{display:inline-block}
+.total-rolling{animation:total-roll .35s ease}
+@keyframes total-roll{0%{transform:translateY(45%);opacity:.2}100%{transform:none;opacity:1}}
+.badge-pop{animation:badge-pop .4s cubic-bezier(.22,1.6,.36,1)}
+@keyframes badge-pop{0%{transform:scale(1)}45%{transform:scale(1.07)}100%{transform:scale(1)}}
+.result-badge{animation:badge-pop .45s cubic-bezier(.22,1.6,.36,1)}
+/* #19 Toast stack */
+.toast-stack{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:60;display:flex;flex-direction:column;gap:8px;align-items:center;width:min(92vw,420px);pointer-events:none}
+.toast{background:var(--surface2);color:var(--text);border:1.5px solid var(--accent);border-radius:999px;padding:11px 20px;font-weight:700;text-align:center;box-shadow:var(--shadow);opacity:0;transform:translateY(12px) scale(1);transition:opacity .25s ease,transform .25s ease}
+.toast.toast-in{opacity:1;transform:none}
+.toast.toast-older{transform:scale(.92);opacity:.75}
+/* #20/#21 Mobile menu bottom sheet, origin-aware */
+.menu-btn{display:none}
+.sheet-close{display:none}
+.sheet-scrim{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:35}
+@media(max-width:720px){
+  .nav{flex-wrap:nowrap;justify-content:space-between;text-align:left}
+  .menu-btn{display:inline-flex;align-items:center;gap:8px;background:transparent;color:var(--text);border:1.5px solid var(--line);border-radius:999px;padding:9px 16px;font-weight:800;cursor:pointer}
+  .menu-icon{width:16px;height:2px;background:var(--accent);box-shadow:0 -5px 0 var(--accent),0 5px 0 var(--accent);border-radius:2px}
+  body.js-menu .nav-links{display:none}
+  body.menu-open .nav-links{display:flex;flex-direction:column;align-items:stretch;gap:6px;position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--bg2);border-top:2px solid var(--accent);border-radius:20px 20px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom,0px));animation:sheet-up .42s cubic-bezier(.22,1.36,.36,1)}
+  body.menu-open .nav-links a{padding:13px 6px;font-size:1.05rem}
+  body.menu-open .nav-links .btn{flex:none;text-align:center;margin-top:8px}
+  .sheet-close{display:block;align-self:flex-end;background:transparent;color:var(--muted);border:1.5px solid var(--line);border-radius:999px;padding:8px 16px;font-weight:700;cursor:pointer;margin-bottom:8px}
+}
+/* #23 Add-on switch with squash (checkbox semantics kept) */
+.addon input[type=checkbox]{appearance:none;-webkit-appearance:none;width:52px;height:30px;border-radius:999px;background:var(--surface2);border:1.5px solid var(--line);position:relative;cursor:pointer;transition:background .2s ease,border-color .2s ease;margin-top:2px}
+.addon input[type=checkbox]::after{content:"";position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;background:var(--muted);transition:transform .28s cubic-bezier(.22,1.6,.36,1),background .2s ease}
+.addon input[type=checkbox]:checked{background:var(--accent-tint);border-color:var(--accent)}
+.addon input[type=checkbox]:checked::after{transform:translateX(22px) scaleX(1.18);background:var(--accent)}
+.addon input[type=checkbox]:active::after{transform:scaleX(1.3)}
+.addon input[type=checkbox]:checked:active::after{transform:translateX(22px) scaleX(1.3)}
+.addon input[type=checkbox]:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+/* Reduced motion: every UI animation above is covered */
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important}
+  .reveal{opacity:1;transform:none}
+  .tick-draw path{stroke-dashoffset:0}
+  .skeleton::after{animation:none}
+  .btn-spinner{animation:none}
+}

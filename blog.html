@@ -21,7 +21,7 @@
 <body>
 <header class="site"><nav class="nav">
 <a class="logo" href="/">VERT <span>LAB</span></a>
-<div class="nav-links"><a href="/test">Free taster</a><a href="/how-to-jump-higher">Guides</a><a href="/blog">Blog</a><a href="/build">Custom build</a><a class="btn" href="/test">Get your free taster</a></div>
+<div class="nav-links"><a href="/test">Free taster</a><a href="/how-to-jump-higher">Guides</a><a href="/blog">Blog</a><a href="/build">Custom build</a><a class="btn btn-quiet" href="/test">Get your free taster</a></div>
 </nav></header>
 <main>
 <section><div class="wrap article">
@@ -31,37 +31,207 @@
 <p class="lede">Practical, honest notes on jumping higher for basketball — written for players aged 13 and over, with no gym needed and no promised number of inches. Start with the complete <a href="/how-to-jump-higher">how to jump higher guide</a>, find your limiter with the <a href="/test">free vertical jump test and taster</a>, or go straight to a <a href="/build">custom six-week build</a> when you are ready to train with a plan.</p>
 </div>
 <p>Most jump advice online is either a random workout to copy or a big claim with nothing behind it. This blog takes the opposite approach: find what is actually limiting your jump — strength, power, mechanics or recovery — then train that thing first, progress it gradually, and retest the same way every time. Nothing here is medical advice. If pain persists, see a physio. If you are under 18, involve a parent or guardian.</p>
+<div class="blog-tools">
+<div class="search-wrap">
+<label for="guideSearch">Search guides</label>
+<input type="search" id="guideSearch" name="guideSearch" placeholder="Try knee pain, dunk, plyo…" autocomplete="off" aria-describedby="searchCount">
+<p class="small muted" id="searchCount" aria-live="polite"></p>
+</div>
+<button type="button" class="btn secondary btn-small" id="filterToggle" aria-expanded="false" aria-controls="filterBar">Filter by topic</button>
+<div class="filter-bar" id="filterBar" role="group" aria-label="Filter guides by topic">
+<button type="button" class="filter-chip chip-active" data-topic="all" aria-pressed="true">All guides</button>
+<button type="button" class="filter-chip" data-topic="technique" aria-pressed="false">Jump technique</button>
+<button type="button" class="filter-chip" data-topic="training" aria-pressed="false">Training</button>
+<button type="button" class="filter-chip" data-topic="recovery" aria-pressed="false">Recovery</button>
+<button type="button" class="filter-chip" data-topic="basketball" aria-pressed="false">Basketball</button>
+</div>
+</div>
+<div class="no-results" id="noResults" hidden>
+<h2>No guides matched that search</h2>
+<p class="muted">Try a shorter word — for example “knee”, “dunk” or “plyo” — or clear the topic filter. Not sure what you need? Find your limiter first.</p>
+<p><a class="btn btn-primary" href="/test">Get your free taster</a></p>
+</div>
 <div class="post-list">
-<article class="card">
+<article class="card" data-topic="training" data-title="how to increase your vertical jump: your first steps" data-keywords="how to increase your vertical jump: your first steps how to increase your vertical jump">
 <p class="small muted"><time datetime="2026-12-13">13 December 2026</time></p>
 <h2><a href="/blog/how-to-increase-your-vertical-jump">How to increase your vertical jump: your first steps</a></h2>
 <p>A practical first-steps checklist: test honestly, find your limiter, set up two or three focused sessions a week, and progress one variable at a time instead of copying random workouts.</p>
 </article>
-<article class="card">
+<article class="card" data-topic="recovery" data-title="why your vertical jump isn&#x27;t improving" data-keywords="why your vertical jump isn&#x27;t improving why your vertical isnt improving plateau stuck not improving fatigue recovery">
 <p class="small muted"><time datetime="2026-12-13">13 December 2026</time></p>
 <h2><a href="/blog/why-your-vertical-isnt-improving">Why your vertical jump isn't improving</a></h2>
 <p>Stuck at the same jump for weeks? Work through the usual plateau causes — fatigue, no progressive overload, technique, inconsistent testing, sleep, food and pain — before adding more jumps.</p>
 </article>
-<article class="card">
+<article class="card" data-topic="training" data-title="strength vs power vs mechanics: what limits your jump?" data-keywords="strength vs power vs mechanics: what limits your jump? strength vs power vs mechanics strength lifting squat power explosive">
 <p class="small muted"><time datetime="2026-12-13">13 December 2026</time></p>
 <h2><a href="/blog/strength-vs-power-vs-mechanics">Strength vs power vs mechanics: what limits your jump?</a></h2>
 <p>The VERT LAB limiter framework explained. Learn how to tell whether strength, power or jump mechanics is holding you back, and what to train first for each one.</p>
 </article>
-<article class="card">
+<article class="card" data-topic="recovery" data-title="how to train your vertical safely with knee pain" data-keywords="how to train your vertical safely with knee pain train vertical safely with knee pain knee pain sore knees tendon recovery">
 <p class="small muted"><time datetime="2026-12-13">13 December 2026</time></p>
 <h2><a href="/blog/train-vertical-safely-with-knee-pain">How to train your vertical safely with knee pain</a></h2>
 <p>Day-to-day training adjustments and session swaps for sore knees: what to reduce, what to swap in, and the clear stop rules that tell you when to get checked properly.</p>
 </article>
-<article class="card">
+<article class="card" data-topic="recovery" data-title="how long does it take to improve your vertical?" data-keywords="how long does it take to improve your vertical? how long does it take to improve your vertical how long timeline weeks progress">
 <p class="small muted"><time datetime="2026-12-13">13 December 2026</time></p>
 <h2><a href="/blog/how-long-does-it-take-to-improve-your-vertical">How long does it take to improve your vertical?</a></h2>
 <p>What a six-week training block actually looks like week by week, what to measure along the way, and why honest timelines vary from player to player.</p>
+</article>
+<article class="card" data-topic="technique" data-title="approach jump technique: the last three steps explained" data-keywords="approach jump technique: the last three steps explained approach jump technique technique mechanics form arm swing approach">
+<p class="small muted">Technique</p>
+<h2><a href="/blog/approach-jump-technique">Approach jump technique: the last three steps explained</a></h2>
+<p>Learn approach jump technique step by step: start mark, last three steps, penultimate drop, plant angles, arm swing and filming checks.</p>
+</article>
+<article class="card" data-topic="training" data-title="at-home plyometrics: jump training in small spaces" data-keywords="at-home plyometrics: jump training in small spaces at home plyometrics plyometric plyo power hops contacts home no equipment bodyweight home no equipment">
+<p class="small muted">Training</p>
+<h2><a href="/blog/at-home-plyometrics">At-home plyometrics: jump training in small spaces</a></h2>
+<p>At-home plyometrics for small spaces: progressions, contact counts, quiet options and a weekly structure that respects floors, ceilings and knees.</p>
+</article>
+<article class="card" data-topic="basketball" data-title="basketball conditioning workout: build the engine, keep the bounce" data-keywords="basketball conditioning workout: build the engine, keep the bounce basketball conditioning workout conditioning fitness basketball">
+<p class="small muted">Basketball</p>
+<h2><a href="/blog/basketball-conditioning-workout">Basketball conditioning workout: build the engine, keep the bounce</a></h2>
+<p>A basketball conditioning workout for repeat-effort fitness without blunting your jump: court intervals, small-sided games and load management.</p>
+</article>
+<article class="card" data-topic="basketball" data-title="basketball jumping drills organised by quality" data-keywords="basketball jumping drills organised by quality basketball jumping drills">
+<p class="small muted">Basketball</p>
+<h2><a href="/blog/basketball-jumping-drills">Basketball jumping drills organised by quality</a></h2>
+<p>A basketball jumping drill library organised by max height, second jump, reactivity and landing, with simple dosing guidance.</p>
+</article>
+<article class="card" data-topic="basketball" data-title="basketball speed training: first step, acceleration and repeat speed" data-keywords="basketball speed training: first step, acceleration and repeat speed basketball speed training speed sprint acceleration basketball">
+<p class="small muted">Basketball</p>
+<h2><a href="/blog/basketball-speed-training">Basketball speed training: first step, acceleration and repeat speed</a></h2>
+<p>Basketball speed training that transfers: first-step quickness, acceleration, deceleration and repeat sprints, with drills and weekly structure.</p>
+</article>
+<article class="card" data-topic="basketball" data-title="basketball strength workout: the exercises that transfer" data-keywords="basketball strength workout: the exercises that transfer basketball strength workout strength lifting squat">
+<p class="small muted">Basketball</p>
+<h2><a href="/blog/basketball-strength-workout">Basketball strength workout: the exercises that transfer</a></h2>
+<p>A basketball strength workout built on single-leg strength, hinge power and trunk work, with a sample session and progression rules for ages 13+.</p>
+</article>
+<article class="card" data-topic="basketball" data-title="basketball training for teens: a sensible weekly structure" data-keywords="basketball training for teens: a sensible weekly structure basketball training for teens teens youth school">
+<p class="small muted">Basketball</p>
+<h2><a href="/blog/basketball-training-for-teens">Basketball training for teens: a sensible weekly structure</a></h2>
+<p>Basketball training for teens that fits school, practice and games: strength, jump work, skills and recovery for ages 13+, without burning out.</p>
+</article>
+<article class="card" data-topic="training" data-title="bodyweight jump workout: exercises and progressions, no equipment" data-keywords="bodyweight jump workout: exercises and progressions, no equipment bodyweight jump workout no equipment home bodyweight">
+<p class="small muted">Training</p>
+<h2><a href="/blog/bodyweight-jump-workout">Bodyweight jump workout: exercises and progressions, no equipment</a></h2>
+<p>A bodyweight jump workout with zero equipment: jump and strength exercise menus, a progression ladder and a sample session for players aged 13 and over.</p>
+</article>
+<article class="card" data-topic="training" data-title="box jump training for a higher vertical jump" data-keywords="box jump training for a higher vertical jump box jump training box jump power plyometric">
+<p class="small muted">Training</p>
+<h2><a href="/blog/box-jump-training">Box jump training for a higher vertical jump</a></h2>
+<p>Box jump training done properly: choose the right box height, land tall, step down, dose sets and reps, and avoid the ego-height trap. Ages 13+.</p>
+</article>
+<article class="card" data-topic="training" data-title="dumbbell jump workout: one complete session" data-keywords="dumbbell jump workout: one complete session dumbbell jump workout dumbbells equipment gym">
+<p class="small muted">Training</p>
+<h2><a href="/blog/dumbbell-jump-workout">Dumbbell jump workout: one complete session</a></h2>
+<p>One complete dumbbell jump workout: warm-up, main jump work, strength pairing, finisher, sets, reps, rest and load guidance for players aged 13+.</p>
+</article>
+<article class="card" data-topic="training" data-title="dumbbell plyometric workout: exercises, contacts and progressions" data-keywords="dumbbell plyometric workout: exercises, contacts and progressions dumbbell plyometric workout plyometric plyo power hops contacts dumbbells equipment gym">
+<p class="small muted">Training</p>
+<h2><a href="/blog/dumbbell-plyometric-workout">Dumbbell plyometric workout: exercises, contacts and progressions</a></h2>
+<p>Dumbbell plyometric workout options by intensity, how to count ground contacts, progress or regress load, and programme sessions across your training week.</p>
+</article>
+<article class="card" data-topic="training" data-title="free vertical jump workout: one complete sample session" data-keywords="free vertical jump workout: one complete sample session free vertical jump workout free workout taster">
+<p class="small muted">Training</p>
+<h2><a href="/blog/free-vertical-jump-workout">Free vertical jump workout: one complete sample session</a></h2>
+<p>Try one complete free vertical jump workout with warm-up, jumps, strength work, scaling options and clear next steps for ages 13+.</p>
+</article>
+<article class="card" data-topic="technique" data-title="how to jump higher off one foot: single-leg take-off training" data-keywords="how to jump higher off one foot: single-leg take-off training how to jump higher off one foot">
+<p class="small muted">Technique</p>
+<h2><a href="/blog/how-to-jump-higher-off-one-foot">How to jump higher off one foot: single-leg take-off training</a></h2>
+<p>How to jump higher off one foot: approach mechanics, single-leg strength, tendon tolerance and drills for a higher, safer one-foot take-off in basketball.</p>
+</article>
+<article class="card" data-topic="technique" data-title="how to measure your vertical jump accurately" data-keywords="how to measure your vertical jump accurately how to measure vertical jump measure test reach wall">
+<p class="small muted">Technique</p>
+<h2><a href="/blog/how-to-measure-vertical-jump">How to measure your vertical jump accurately</a></h2>
+<p>How to measure your vertical jump honestly: wall test, Vertec, jump mats and phone apps compared, plus a repeatable monthly testing protocol.</p>
+</article>
+<article class="card" data-topic="technique" data-title="jump form: the technique checklist for higher, safer jumps" data-keywords="jump form: the technique checklist for higher, safer jumps jump form technique mechanics form">
+<p class="small muted">Technique</p>
+<h2><a href="/blog/jump-form">Jump form: the technique checklist for higher, safer jumps</a></h2>
+<p>Jump form turns strength into height. Arm swing, countermovement depth, take-off position and landing mechanics, with drills to fix each one.</p>
+</article>
+<article class="card" data-topic="training" data-title="jump power exercises for basketball players" data-keywords="jump power exercises for basketball players jump power exercises power explosive">
+<p class="small muted">Training</p>
+<h2><a href="/blog/jump-power-exercises">Jump power exercises for basketball players</a></h2>
+<p>Jump power exercises explained: force times velocity, maximal intent, full rest, and a menu of jumps, throws and bounds for basketball players aged 13+.</p>
+</article>
+<article class="card" data-topic="training" data-title="jump training at home: a full weekly programme" data-keywords="jump training at home: a full weekly programme jump training at home home no equipment bodyweight home no equipment">
+<p class="small muted">Training</p>
+<h2><a href="/blog/jump-training-at-home">Jump training at home: a full weekly programme</a></h2>
+<p>A full weekly jump training programme at home: session types, week structure, progression, minimal equipment and fitting around school and team training.</p>
+</article>
+<article class="card" data-topic="training" data-title="jump training for beginners: your first four weeks" data-keywords="jump training for beginners: your first four weeks jump training for beginners beginner start first">
+<p class="small muted">Training</p>
+<h2><a href="/blog/jump-training-for-beginners">Jump training for beginners: your first four weeks</a></h2>
+<p>New to jump training? Start with landing skill, basic strength and low-volume jumps in a beginner four-week on-ramp that protects your knees.</p>
+</article>
+<article class="card" data-topic="recovery" data-title="jump warm-up: prepare to jump well and land safely" data-keywords="jump warm-up: prepare to jump well and land safely jump warm up warm up recovery preparation">
+<p class="small muted">Recovery</p>
+<h2><a href="/blog/jump-warm-up">Jump warm-up: prepare to jump well and land safely</a></h2>
+<p>A 10-minute jump warm-up with no equipment: raise temperature, mobilise ankles and hips, rehearse landings, then build jump intensity gradually.</p>
+</article>
+<article class="card" data-topic="recovery" data-title="mobility for basketball: the joints that decide your jump" data-keywords="mobility for basketball: the joints that decide your jump mobility for basketball mobility recovery ankle hip">
+<p class="small muted">Recovery</p>
+<h2><a href="/blog/mobility-for-basketball">Mobility for basketball: the joints that decide your jump</a></h2>
+<p>Mobility for basketball that transfers: ankles, hips and thoracic spine, how restrictions cap your jump, and a 10-minute training-day routine.</p>
+</article>
+<article class="card" data-topic="technique" data-title="one-foot vs two-foot jump: which take-off suits you?" data-keywords="one-foot vs two-foot jump: which take-off suits you? one foot vs two foot jump">
+<p class="small muted">Technique</p>
+<h2><a href="/blog/one-foot-vs-two-foot-jump">One-foot vs two-foot jump: which take-off suits you?</a></h2>
+<p>Compare one-foot and two-foot jumps, see which take-off suits your game, and test both fairly before choosing what to train.</p>
+</article>
+<article class="card" data-topic="training" data-title="plyometric leg workout: power without the junk volume" data-keywords="plyometric leg workout: power without the junk volume plyometric leg workout plyometric plyo power hops contacts">
+<p class="small muted">Training</p>
+<h2><a href="/blog/plyometric-leg-workout">Plyometric leg workout: power without the junk volume</a></h2>
+<p>A plyometric leg workout for jump power: exercise selection, contact counts, rest periods and progressions, without endless tired reps.</p>
+</article>
+<article class="card" data-topic="technique" data-title="running vertical jump: how to turn speed into height" data-keywords="running vertical jump: how to turn speed into height running vertical jump">
+<p class="small muted">Technique</p>
+<h2><a href="/blog/running-vertical-jump">Running vertical jump: how to turn speed into height</a></h2>
+<p>Your running vertical jump should beat your standing jump. Approach steps, penultimate-step mechanics and drills that convert speed into height.</p>
+</article>
+<article class="card" data-topic="training" data-title="six-week jump program: how the training block is built" data-keywords="six-week jump program: how the training block is built six week jump program six week programme plan">
+<p class="small muted">Training</p>
+<h2><a href="/blog/six-week-jump-program">Six-week jump program: how the training block is built</a></h2>
+<p>See how a six-week jump program is structured week by week, from assessment and build phases to deload, intensification and final testing.</p>
+</article>
+<article class="card" data-topic="training" data-title="squat jump training: build power from a dead stop" data-keywords="squat jump training: build power from a dead stop squat jump training squat strength power">
+<p class="small muted">Training</p>
+<h2><a href="/blog/squat-jump-training">Squat jump training: build power from a dead stop</a></h2>
+<p>Squat jump training explained: technique, paused vs countermovement jumps, sets and reps, progressions and how squat jumps fit a basketball jump programme.</p>
+</article>
+<article class="card" data-topic="technique" data-title="standing vertical jump technique explained" data-keywords="standing vertical jump technique explained standing vertical jump technique technique mechanics form arm swing approach">
+<p class="small muted">Technique</p>
+<h2><a href="/blog/standing-vertical-jump-technique">Standing vertical jump technique explained</a></h2>
+<p>Improve your standing vertical jump technique with better dip depth, arm swing timing, reach and consistent testing.</p>
+</article>
+<article class="card" data-topic="technique" data-title="two-foot jump technique: gather, plant and drive" data-keywords="two-foot jump technique: gather, plant and drive two foot jump technique technique mechanics form arm swing approach">
+<p class="small muted">Technique</p>
+<h2><a href="/blog/two-foot-jump-technique">Two-foot jump technique: gather, plant and drive</a></h2>
+<p>Two-foot jump technique explained: the gather step, heel-to-toe plant, hip drop, arm swing and blocking, plus drills and faults to fix for a higher jump.</p>
+</article>
+<article class="card" data-topic="training" data-title="vertical jump at home: train safely indoors" data-keywords="vertical jump at home: train safely indoors vertical jump at home home no equipment bodyweight home no equipment home no equipment">
+<p class="small muted">Training</p>
+<h2><a href="/blog/vertical-jump-at-home">Vertical jump at home: train safely indoors</a></h2>
+<p>Train and test your vertical jump at home safely, with ceiling, floor, noise and wall-target guidance for indoor spaces.</p>
+</article>
+<article class="card" data-topic="training" data-title="vertical jump without a gym: build bounce at home" data-keywords="vertical jump without a gym: build bounce at home vertical jump without gym no equipment home bodyweight">
+<p class="small muted">Training</p>
+<h2><a href="/blog/vertical-jump-without-gym">Vertical jump without a gym: build bounce at home</a></h2>
+<p>Build your vertical jump without a gym: bodyweight strength, single-leg work and low-volume jump practice at home, with a sample weekly plan.</p>
+</article>
+<article class="card" data-topic="training" data-title="weighted jump training: loads, readiness and safety" data-keywords="weighted jump training: loads, readiness and safety weighted jump training weighted vest gym equipment">
+<p class="small muted">Training</p>
+<h2><a href="/blog/weighted-jump-training">Weighted jump training: loads, readiness and safety</a></h2>
+<p>Weighted jump training with a vest, dumbbells or barbell: who should load jumps, readiness checks, sensible load ranges and landing safety for ages 13+.</p>
 </article>
 </div>
 <div class="callout">
 <h2>Not sure where to start?</h2>
 <p>Read the <a href="/how-to-jump-higher">complete guide to jumping higher</a> for the full picture, take the <a href="/test">free test</a> to find your limiter and get a free taster session, then consider the <a href="/build">six-week custom build</a> — founding price £17 for the first 20 paid buyers, then £27, with optional Strength (+£12) and Nutrition Tracker (+£6) add-ons. No gym needed, ages 13+, and no guaranteed inches: progress depends on where you start and how consistently you train, sleep and eat.</p>
-<p><a class="btn" href="/test">Get your free taster</a></p>
+<p><a class="btn btn-primary" href="/test">Get your free taster</a></p>
 </div>
 <section class="references">
 <h2>Sources and further reading</h2>
@@ -81,4 +251,6 @@
 <div><strong>Guides</strong><a href="/how-to-jump-higher">How to jump higher</a><a href="/blog">Blog</a><a href="/test">Find your limiter</a></div>
 <div><strong>Help</strong><a href="/team">Teams &amp; clubs</a><a href="/results">Results</a><a href="/refund">Refund policy</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="mailto:support@vertlab.co.uk">support@vertlab.co.uk</a></div>
 </div><p class="small muted fine">© 2026 VERT LAB. vertlab.co.uk</p></div></footer>
+<script src="/main.js" defer></script>
+<script src="/ui.js" defer></script>
 </body></html>

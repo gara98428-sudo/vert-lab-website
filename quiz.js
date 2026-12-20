@@ -111,12 +111,19 @@
       (result === 'Recovery' ? '<div class="notice warn"><strong>Important:</strong> This isn\'t a diagnosis. If pain keeps coming back, see a qualified professional before jumping again.</div>' : '') +
       '<div class="card"><h3>Your free taster session is on its way</h3><p>Week 1, Session 1 from your custom build, prepared for ' + payload.firstName + '. Check your inbox for the PDF.</p></div>' +
       '<div class="price-box" style="margin-top:20px"><p class="eyebrow">Your other 5 weeks are ready</p><p class="big" data-offer-price>£17</p><p data-offer-line>Founding athlete price for the first 20 paid buyers, then £27.</p><p><strong>14-day fit guarantee:</strong> if the plan doesn\'t fit you, we\'ll rebuild it or refund you.</p>' +
-      '<p><a class="btn" href="/build.html" data-offer-cta>Build my custom plan — £17</a></p></div>' +
+      '<p><a class="btn btn-primary" href="/build.html" data-offer-cta>Build my custom plan — £17</a></p></div>' +
       '<p class="small muted" id="saveNote">Sending your taster session to ' + (payload.parentEmail || payload.email) + '…</p>';
     document.getElementById('gate').hidden = true;
     resultEl.hidden = false;
     stepLabel.textContent = 'Your result';
-    resultEl.scrollIntoView({ behavior: 'smooth' });
+    resultEl.scrollIntoView({ behavior: (window.VERTLAB_UI && window.VERTLAB_UI.reducedMotion) ? 'auto' : 'smooth' });
+  }
+
+  var UI = window.VERTLAB_UI || {};
+  if (UI.wireValidation) {
+    UI.wireValidation(document.getElementById('firstName'), { required: true, label: 'your first name' });
+    UI.wireValidation(document.getElementById('email'), { required: true, email: true, label: 'your email' });
+    UI.wireValidation(document.getElementById('parentEmail'), { required: true, email: true, label: 'a parent / guardian email' });
   }
 
   document.getElementById('gateForm').addEventListener('submit', function (e) {
@@ -125,14 +132,30 @@
     var email = document.getElementById('email').value.trim();
     var parentEmail = document.getElementById('parentEmail').value.trim();
     var note = document.getElementById('gateNote');
-    if (!firstName || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { note.textContent = 'Please add your first name and a valid email.'; return; }
     var under18 = answers.ageBand === '13-15' || answers.ageBand === '16-18';
-    if (under18 && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(parentEmail)) { note.textContent = 'Please add a parent / guardian email (you are under 18).'; return; }
+    if (UI.validateField) {
+      var okName = UI.validateField(document.getElementById('firstName'), { required: true, label: 'your first name' });
+      var okEmail = UI.validateField(document.getElementById('email'), { required: true, email: true, label: 'your email' });
+      var okParent = !under18 || UI.validateField(document.getElementById('parentEmail'), { required: true, email: true, label: 'a parent / guardian email' });
+      if (!okName || !okEmail || !okParent) {
+        note.textContent = 'Check the highlighted fields above.';
+        var bad = document.querySelector('[aria-invalid="true"]');
+        if (bad) bad.focus();
+        return;
+      }
+    } else {
+      if (!firstName || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { note.textContent = 'Please add your first name and a valid email.'; return; }
+      if (under18 && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(parentEmail)) { note.textContent = 'Please add a parent / guardian email (you are under 18).'; return; }
+    }
     var payload = { firstName: firstName, email: email, parentEmail: parentEmail || null, marketing: document.getElementById('marketing').checked, answers: answers, result: score(answers), utm: VERTLAB.utm() };
-    answers.email = email; if (window.VERTLAB) { VERTLAB.track('questionnaire_complete'); VERTLAB.track('email_capture'); } VERTLAB.saveQuiz(answers);
+    answers.email = email; answers.limiter = score(answers);
+    if (window.VERTLAB) { VERTLAB.track('questionnaire_complete'); VERTLAB.track('email_capture'); } VERTLAB.saveQuiz(answers);
+    var doneBtn = UI.buttonProgress ? UI.buttonProgress(document.getElementById('showResultBtn'), 'Building your result…') : null;
     // Fire-and-forget: show the result immediately, whatever happens.
     saveLead(payload);
     showResult(payload);
+    if (doneBtn) doneBtn('Result ready');
+    if (UI.toast) UI.toast('Answers saved — taster on its way');
   });
 
   render();

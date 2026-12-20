@@ -21,7 +21,9 @@
 <body>
 <header class="site"><nav class="nav"><a class="logo" href="/">VERT <span>LAB</span></a></nav></header>
 <main><section><div class="wrap" style="max-width:720px">
+<div class="success-tick" id="successTick" aria-hidden="true"></div>
 <h1>You're in.</h1>
+<p class="muted">Your programme is on its way.</p>
 <p id="status">Confirming your payment…</p>
 <div id="programmeLink" hidden>
 <p>Your programme has also been emailed to you, usually within minutes. Check spam/junk if you can't see it.</p>
@@ -34,6 +36,7 @@
 <p class="small muted"><a href="/">Back to vertlab.co.uk</a></p>
 </div></section></main>
 <script src="/main.js" defer></script>
+<script src="/ui.js" defer></script>
 <script>
 // Confirm payment server-side via /api/session — never trust the URL alone.
 (function () {

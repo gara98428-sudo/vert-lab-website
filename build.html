@@ -39,14 +39,22 @@
 <div class="field"><label for="pain">Any pain when you jump or land?</label><select id="pain"><option>No</option><option>Knees</option><option>Ankles</option><option>Back</option><option>Other</option></select></div>
 <div class="field"><label for="goals">Your main goal (optional)</label><input id="goals" type="text" placeholder="e.g. dunk in a game, win more rebounds"></div>
 
+<div class="live-preview" id="livePreview" aria-live="polite">
+<h2>Your week, previewed</h2>
+<p class="preview-line" id="previewLine">3 sessions a week · 30–50 minutes each</p>
+<ul id="previewList"></ul>
+<p class="small muted" id="previewNote">Preview only — your full six weeks are built from these answers after checkout.</p>
+</div>
+
 <h2>Add-ons</h2>
 <label class="addon"><input type="checkbox" id="addStrength"> <span><strong>Strength add-on — +£12</strong><br><span class="muted">Extra strength sessions added into your 6 weeks.</span></span></label>
 <label class="addon" style="margin-top:12px"><input type="checkbox" id="addNutrition"> <span><strong>Nutrition Tracker add-on — +£6</strong><br><span class="muted">A simple daily tracker section inside your programme.</span></span></label>
 
 
-<div class="card total-box" style="margin-top:20px"><p class="muted">Your total</p><p class="total">Total: <span id="total">£17</span></p><p class="small muted" data-offer-line>Founding athlete price for the first 20 paid buyers, then £27.</p><p><strong>14-day fit guarantee:</strong> if the plan doesn't fit you, we'll rebuild it or refund you.</p><p class="small muted">First 20 paid buyers also get the free Starter Guide + one-page warm-up. One-off payment through Stripe. No subscription.</p></div>
+<div class="card total-box" style="margin-top:20px"><p class="muted">Your total</p><p class="total">Total: <span id="total" class="total-roll">£17</span></p><p class="small muted" data-offer-line>Founding athlete price for the first 20 paid buyers, then £27.</p><p><strong>14-day fit guarantee:</strong> if the plan doesn't fit you, we'll rebuild it or refund you.</p><p class="small muted">First 20 paid buyers also get the free Starter Guide + one-page warm-up. One-off payment through Stripe. No subscription.</p></div>
 <p class="small muted">You'll pay with the email you enter at Stripe checkout — that's where your programme is sent, usually within minutes.</p>
-<button class="btn block" type="submit" id="payBtn">Pay £17</button>
+<button class="btn block btn-primary" type="submit" id="payBtn">Pay £17</button>
+<p class="small muted" id="oneOffNote" style="text-align:center">One-off payment. No subscription. <span data-offer-line>Founding athlete price for the first 20 paid buyers, then £27.</span></p>
 <p class="small muted" id="payNote"></p>
 </form>
 </div></section><section class="section"><div class="wrap"><h2>What's inside your custom build</h2>
@@ -55,6 +63,11 @@
 <p>No guaranteed inches — anyone promising a set number is guessing. What you get is a plan that fits your body and schedule, plus the 14-day fit guarantee: if it doesn't fit, we rebuild it or refund you. Not sure yet? <a href="/test">Take the free test</a> and train the taster session first.</p>
 </div></section></main>
 <footer class="site"><div class="wrap"><p class="small muted">© <span data-year>2026</span> VERT LAB · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/refund">Refunds</a></p></div></footer>
+<div class="sticky-pay" id="stickyPay">
+<span><span class="sticky-total" id="stickyTotal">£17</span><span class="sticky-sub" id="stickySub">One-off · no subscription</span></span>
+<button class="btn" type="button" id="stickyPayBtn">Pay £17</button>
+</div>
 <script src="/main.js" defer></script>
+<script src="/ui.js" defer></script>
 <script src="/build.js" defer></script>
 </body></html>
