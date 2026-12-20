@@ -21,14 +21,14 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Do I need a gym?", "acceptedAnswer": {"@type": "Answer", "text": "No. Your build uses what you have — none, dumbbells or a full gym."}}, {"@type": "Question", "name": "How old do I need to be?", "acceptedAnswer": {"@type": "Answer", "text": "13+. Under 18s need a parent/guardian involved — the free test asks for their email."}}, {"@type": "Question", "name": "How many days a week?", "acceptedAnswer": {"@type": "Answer", "text": "2–5 sessions, 30–50 minutes each. You choose when you build."}}, {"@type": "Question", "name": "Will I gain a set number of inches?", "acceptedAnswer": {"@type": "Answer", "text": "No promises. Progress depends on training, sleep, nutrition and where you start."}}, {"@type": "Question", "name": "How do I get my programme?", "acceptedAnswer": {"@type": "Answer", "text": "By email, usually within minutes of payment. Also viewable from the success page. Check spam first if it’s missing."}}, {"@type": "Question", "name": "What is the refund policy?", "acceptedAnswer": {"@type": "Answer", "text": "14-day fit guarantee: rebuild or refund. Full wording on the refund page."}}]}</script>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta name="theme-color" content="#050705">
 <link rel="stylesheet" href="/styles.css">
-</head>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://unpkg.com" crossorigin></head>
 <body>
 <header class="site"><nav class="nav">
 <a class="logo" href="/">VERT <span>LAB</span></a>
 <div class="nav-links"><a href="/test">Free taster</a><a href="/build">Custom build</a><a href="/how-to-jump-higher">Guides</a><a href="/blog">Blog</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a class="btn btn-quiet" href="/test">Get your free taster</a></div>
 </nav></header>
 <main>
-<section class="hero" data-effect="Aurora"><div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div><div class="wrap"><div class="hero-inner"><div>
+<section class="hero" data-effect="Aurora"><div class="court-scene" aria-hidden="true"><div class="court-spotlight"></div><svg class="court-arc" viewBox="0 0 900 360" fill="none"><path d="M30 330 Q450 -120 870 330" stroke="#a3e635" stroke-width="3" stroke-linecap="round" opacity=".55"/><circle cx="450" cy="72" r="10" fill="#d9f99d"/></svg><div class="court-floor"></div><div class="court-circle"></div><div class="court-grain"></div><div class="court-vignette"></div></div><div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div><div class="wrap"><div class="hero-inner"><div>
 <p class="eyebrow">Ages 13+ · No gym needed</p>
 <h1 data-effect="BlurText GradientText"><span class="word" style="--i:0">Jump</span> <span class="word" style="--i:1">higher.</span><br><span class="word grad-word" style="--i:2">Custom-built.</span></h1>
 <p class="lede">Six weeks built around your limiter, schedule, equipment and pain.</p>
@@ -36,10 +36,10 @@
 <p class="hero-secondary"><a href="/build" data-offer-cta>Build mine — £17 founding</a></p>
 <div class="hero-stats"><span><b data-count="6">6</b> weeks</span><span><b>2–5</b> days/week</span><span><b>30–50</b> min</span></div>
 </div></div></div>
-<div class="tilt-scene"><div class="tilt-card" data-effect="TiltedCard" aria-label="Example programme week preview">
+<div class="tilt-scene"><div class="tilt-card" data-effect="TiltedCard" data-preview aria-label="Interactive example programme preview">
 <div class="tilt-glare" aria-hidden="true"></div>
 <div class="prog-head"><div><p class="prog-kicker">Week 1</p><p class="prog-title">Built around your limiter.</p></div>
-<div class="limiter-chip"><small>Your limiter</small><strong>Free test finds it</strong></div></div>
+<div style="display:flex;gap:16px;align-items:center"><svg class="preview-ring" viewBox="0 0 64 64" aria-hidden="true"><circle class="ring-track" cx="32" cy="32" r="26"/><circle class="ring-fill" cx="32" cy="32" r="26"/></svg><div class="limiter-chip"><small>Your limiter</small><strong>Free test finds it</strong></div></div></div>
 <div class="prog-grid"><div>
 <div class="session done"><span class="day">S1</span><div><b>Power + landing</b></div><span class="mins">30–50 min</span></div>
 <div class="session"><span class="day">S2</span><div><b>Jumps + strength</b></div><span class="mins">30–50 min</span></div>
@@ -48,7 +48,7 @@
 <svg class="arc-svg" viewBox="0 0 260 120" aria-hidden="true"><path d="M12 104 Q130 -28 248 104" fill="none" stroke="#a3e635" stroke-width="3" stroke-linecap="round"/><circle cx="130" cy="24" r="7" fill="#d9f99d"/><line x1="12" y1="106" x2="248" y2="106" stroke="rgba(255,255,255,.18)" stroke-width="2"/></svg>
 <div class="tilt-progress" aria-hidden="true"><i></i></div>
 <p class="progress-label"><span>Week 4 deloads</span><span>Week 6 peaks</span></p>
-</div></div></div></div></section>
+</div></div><div class="preview-controls"><div class="week-tabs" role="group" aria-label="Preview week"><button type="button" class="week-tab on" data-week="1" aria-pressed="true" aria-label="Week 1">1</button><button type="button" class="week-tab" data-week="2" aria-pressed="false" aria-label="Week 2">2</button><button type="button" class="week-tab" data-week="3" aria-pressed="false" aria-label="Week 3">3</button><button type="button" class="week-tab" data-week="4" aria-pressed="false" aria-label="Week 4">4</button><button type="button" class="week-tab" data-week="5" aria-pressed="false" aria-label="Week 5">5</button><button type="button" class="week-tab" data-week="6" aria-pressed="false" aria-label="Week 6">6</button></div><div class="limiter-tabs" role="group" aria-label="Preview limiter"><button type="button" class="limiter-tab" data-limiter="Strength" aria-pressed="false">Strength</button><button type="button" class="limiter-tab" data-limiter="Power" aria-pressed="false">Power</button><button type="button" class="limiter-tab" data-limiter="Mechanics" aria-pressed="false">Mechanics</button><button type="button" class="limiter-tab" data-limiter="Recovery" aria-pressed="false">Recovery</button></div></div></div></div></section>
 
 <section><div class="wrap">
 <div class="section-head"><p class="eyebrow">What you get</p><h2>Built for you.</h2></div>
@@ -122,4 +122,4 @@
 <p class="small muted fine">© <span data-year>2026</span> VERT LAB. vertlab.co.uk</p></div></footer>
 <a class="sticky-cta" href="/test">Get your free taster</a><script src="/main.js" defer></script>
 <script src="/ui.js" defer></script>
-</body></html>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js" defer></script><script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/ScrollTrigger.min.js" defer></script><script src="https://unpkg.com/lenis@1.3.30/dist/lenis.min.js" defer></script><script src="/motion.js" defer></script></body></html>
