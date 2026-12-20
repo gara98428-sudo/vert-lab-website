@@ -410,7 +410,7 @@ header.site.header-shrunk .logo{font-size:1.1rem}
   --text:#f5f7f2; --muted:#a7b3a2; --faint:#7d8a78;
   --line:rgba(255,255,255,.09); --line-soft:rgba(255,255,255,.06);
   --hair:rgba(255,255,255,.09); --hair2:rgba(255,255,255,.06);
-  --glass:rgba(18,24,16,.62); --glass-strong:rgba(16,22,14,.82);
+  --glass:rgba(18,24,16,.88); --glass-strong:rgba(16,22,14,.82);
   --accent-tint:rgba(163,230,53,.10); --accent-glow:rgba(163,230,53,.22);
   --radius:20px; --radius-lg:28px; --radius-xl:36px; --max:1120px;
   --shadow:0 24px 64px rgba(0,0,0,.5),0 4px 18px rgba(0,0,0,.35);
