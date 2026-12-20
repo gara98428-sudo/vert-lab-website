@@ -408,16 +408,16 @@ export function generateTaster(rawInputs) {
   const rows = session.blocks.map(function (b) {
     return `<tr${b.changed ? ' style="background:#ecfccb"' : ''}><td>${escapeHtml(b.name)}</td><td>${b.sets} x ${escapeHtml(String(b.reps))}</td><td>${escapeHtml(b.rest)}</td><td>${escapeHtml(b.contacts)}</td><td>${escapeHtml(b.cue)}</td></tr>`;
   }).join('');
-  const html = `<div style="background:#0a0f0a;color:#f2f5f0;border-radius:16px;padding:28px;font-family:Arial,sans-serif">
+  const html = `<div style="background:#050705;color:#f5f7f2;border-radius:24px;border:1px solid #263326;padding:36px 32px;font-family:Arial,Helvetica,sans-serif;line-height:1.65;max-width:640px;margin:0 auto">
 <p style="color:#a3e635;font-weight:900;letter-spacing:.12em;margin:0">VERT LAB</p>
 <p style="color:#a3e635;font-weight:800;letter-spacing:.18em;margin:4px 0 18px">BUILT TO ELEVATE.</p>
 <h1 style="margin:0 0 8px;font-size:32px">Your free taster session</h1>
-<p style="color:#b6c4b1;margin:0 0 18px">Stop copying generic jump workouts. Get a custom build.</p>
-<p style="letter-spacing:.12em;color:#b6c4b1;margin:0">PREPARED FOR</p>
+<p style="color:#a7b3a2;margin:0 0 18px">Stop copying generic jump workouts. Get a custom build.</p>
+<p style="letter-spacing:.12em;color:#a7b3a2;margin:0">PREPARED FOR</p>
 <p style="font-size:30px;font-weight:900;margin:2px 0 10px">${escapeHtml(inp.name.toUpperCase())}</p>
 <p style="margin:0 0 4px"><strong>Limiter:</strong> ${escapeHtml(limiter)} · ${escapeHtml(inp.position)} · Age ${escapeHtml(inp.ageBand)}</p>
 <p style="margin:0 0 18px"><strong>Equipment:</strong> ${escapeHtml(inp.equipment)} · ${inp.days} days/week${inp.pain !== 'No' ? ' · Pain: ' + escapeHtml(inp.pain) : ''}</p>
-<div style="background:#141d14;border:1px solid #365314;border-left:5px solid #a3e635;border-radius:12px;padding:16px;margin:18px 0">
+<div style="background:#10140f;border:1px solid #365314;border-left:4px solid #a3e635;border-radius:18px;padding:20px;margin:18px 0">
 <h2 style="margin:0 0 8px;color:#a3e635">WHAT WE CHANGED FOR YOU</h2>
 <ul>${changes.map(function (c) { return `<li><strong>${escapeHtml(c.title)}</strong> — ${escapeHtml(c.detail)}</li>`; }).join('')}</ul>
 </div>
@@ -425,12 +425,12 @@ export function generateTaster(rawInputs) {
 <p><strong>Warm-up:</strong> ${WARMUP.map(escapeHtml).join(' · ')}</p>
 <table style="width:100%;border-collapse:collapse;background:#fff;color:#111"><tr><th>Exercise</th><th>Sets x reps</th><th>Rest</th><th>Contacts</th><th>Coaching focus</th></tr>${rows}</table>
 <p>Session total: ${session.totalH} H + ${session.totalL} L contacts.</p>
-<div style="background:#141d14;border:1px solid #365314;border-radius:12px;padding:16px;margin:18px 0">
+<div style="background:#10140f;border:1px solid #365314;border-radius:18px;padding:20px;margin:18px 0">
 <h3 style="color:#a3e635;margin:0 0 6px">STOP RULES</h3><p style="margin:0">${escapeHtml(session.stopRules)}</p>
 </div>
 <h2>Your other 5 weeks are ready</h2>
 <p>That was one session from your custom build. The full six weeks progress the work, deload in week 4 and peak in week 6.</p>
-<p style="font-size:13px;color:#b6c4b1">Training information only, not medical advice. No guaranteed inches. Persistent pain: see a physio.</p>
+<p style="font-size:13px;color:#a7b3a2">Training information only, not medical advice. No guaranteed inches. Persistent pain: see a physio.</p>
 </div>`;
   const lines = [
     'VERT LAB — BUILT TO ELEVATE.',
@@ -458,7 +458,7 @@ export function generateTaster(rawInputs) {
 }
 
 export function foundingBonusHtml(name) {
-  return `<div style="background:#0a0f0a;color:#f2f5f0;border-radius:16px;padding:24px;font-family:Arial,sans-serif;margin-top:20px">
+  return `<div style="background:#050705;color:#f5f7f2;border-radius:24px;border:1px solid #263326;padding:30px 32px;font-family:Arial,Helvetica,sans-serif;line-height:1.65;max-width:640px;margin:20px auto 0">
 <p style="color:#a3e635;font-weight:900;letter-spacing:.12em">FOUNDING ATHLETE BONUS</p>
 <h2>Starter Guide + one-page warm-up</h2>
 <p>Prepared for ${escapeHtml(name)}. Use this before every VERT LAB session.</p>

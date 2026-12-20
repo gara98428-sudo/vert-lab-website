@@ -23,11 +23,12 @@ function text(x, y, size, value, rgb) {
 export function tasterPdfBase64(taster) {
   const inp = taster.inputs;
   const cover = [
-    '0.04 0.06 0.04 rg 0 0 595 842 re f\n',
-    '0.64 0.90 0.21 rg 0 792 595 50 re f\n',
+    '0.02 0.03 0.02 rg 0 0 595 842 re f\n',
+    '0.64 0.90 0.21 RG 3 w 48 300 m 200 470 395 470 547 300 c S\n',
+    '0.85 0.98 0.62 rg 292 432 12 12 re f\n',
     text(48, 748, 28, 'VERT LAB', '0.64 0.90 0.21'),
     text(48, 718, 13, 'BUILT TO ELEVATE.', '0.64 0.90 0.21'),
-    text(48, 650, 34, 'Your free taster session', '0.95 0.96 0.94'),
+    text(48, 650, 38, 'Your free taster session', '0.95 0.96 0.94'),
     text(48, 616, 15, 'Stop copying generic jump workouts.', '0.71 0.77 0.69'),
     text(48, 592, 15, 'Get a custom build.', '0.71 0.77 0.69'),
     text(48, 510, 12, 'PREPARED FOR', '0.71 0.77 0.69'),
@@ -49,6 +50,7 @@ export function tasterPdfBase64(taster) {
       stream += text(48, y, heading ? 13 : 10.5, line, heading ? '0.40 0.64 0.04' : '0.07 0.07 0.07');
       y -= heading ? 20 : 16;
     });
+    stream += text(48, 42, 9, 'VERT LAB - BUILT TO ELEVATE.  Page ' + (pages.length + 1), '0.45 0.50 0.44');
     pages.push(stream);
   }
   const objects = [];

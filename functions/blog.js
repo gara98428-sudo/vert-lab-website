@@ -18,8 +18,8 @@ export async function onRequestGet(context) {
   const cards = posts.length ? posts.map(function (p) {
     const date = p.published_at ? new Date(p.published_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
     const keywords = String((p.title || '') + ' ' + String(p.slug || '').replace(/-/g, ' ') + ' ' + (p.meta_description || p.excerpt || '')).toLowerCase();
-    return '<article class="card" data-topic="' + topicFor(p) + '" data-title="' + esc(String(p.title || '').toLowerCase()) + '" data-keywords="' + esc(keywords) + '">'
-      + (p.hero_image_url ? '<img src="' + esc(p.hero_image_url) + '" alt="' + esc(p.title) + '" width="1200" height="675" loading="lazy" style="max-width:100%;height:auto;border-radius:12px">' : '')
+    return '<article class="card spotlight" data-effect="SpotlightCard AnimatedList" data-topic="' + topicFor(p) + '" data-title="' + esc(String(p.title || '').toLowerCase()) + '" data-keywords="' + esc(keywords) + '">'
+      + (p.hero_image_url ? '<img src="' + esc(p.hero_image_url) + '" alt="' + esc(p.title) + '" width="1200" height="675" loading="lazy" style="max-width:100%;height:auto;border-radius:18px">' : '')
       + (date ? '<p class="small muted"><time datetime="' + esc(p.published_at) + '">' + esc(date) + '</time></p>' : '')
       + '<h2><a href="/blog/' + encodeURIComponent(p.slug) + '">' + esc(p.title) + '</a></h2>'
       + '<p>' + esc(p.meta_description || p.excerpt || '') + '</p></article>';

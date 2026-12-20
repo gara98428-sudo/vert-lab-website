@@ -16,7 +16,7 @@ export async function onRequestGet(context) {
   }
   const { article, status } = await getArticle(context.env, slug);
   if (!article) {
-    const body = '<div class="article-head"><h1>Article not found</h1><p>That article is not available. <a href="/blog">Back to the blog</a>.</p></div>';
+    const body = '<div class="notfound"><p class="eyebrow">404 · VERT LAB</p><h1>Off the court.</h1><p class="lede">That article is not available.</p><div class="hero-actions"><a class="btn btn-primary" href="/test">Get your free taster</a> <a class="btn secondary" href="/blog">Back to the blog</a></div></div>';
     return new Response(shell('Article not found | VERT LAB', 'That VERT LAB article is not available.', 'https://vertlab.co.uk/blog', body), {
       status: status === 404 ? 404 : 502,
       headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, s-maxage=300' },

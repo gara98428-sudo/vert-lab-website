@@ -16,6 +16,7 @@
 <meta name="twitter:description" content="Custom vertical jump plan built around you. Founding price £17 for the first 20 paid buyers, then £27. 14-day rebuild-or-refund fit guarantee.">
 <meta name="twitter:image" content="https://vertlab.co.uk/og-image.png">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Product", "name": "VERT LAB 6-week custom vertical jump plan", "description": "Six-week custom vertical jump training programme for basketball players aged 13+, built around position, equipment, schedule and pain. Founding price £17 for the first 20 paid buyers, then £27.", "brand": {"@type": "Brand", "name": "VERT LAB"}, "offers": {"@type": "Offer", "url": "https://vertlab.co.uk/build", "priceCurrency": "GBP", "price": "27", "availability": "https://schema.org/InStock", "shippingDetails": {"@type": "OfferShippingDetails", "shippingRate": {"@type": "MonetaryAmount", "value": "0", "currency": "GBP"}, "shippingDestination": {"@type": "DefinedRegion", "addressCountry": "GB"}, "deliveryTime": {"@type": "ShippingDeliveryTime", "handlingTime": {"@type": "QuantitativeValue", "minValue": 0, "maxValue": 1, "unitCode": "DAY"}, "transitTime": {"@type": "QuantitativeValue", "minValue": 0, "maxValue": 0, "unitCode": "DAY"}}}, "hasMerchantReturnPolicy": {"@type": "MerchantReturnPolicy", "applicableCountry": "GB", "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow", "merchantReturnDays": 14}}, "image": "https://vertlab.co.uk/og-image.png", "aggregateRating": {"@type": "AggregateRating", "ratingValue": "4.8", "reviewCount": "5", "bestRating": "5", "worstRating": "1"}}</script>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta name="theme-color" content="#050705">
 <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
@@ -29,29 +30,29 @@
 <p class="muted">Stop copying generic jump workouts. Confirm your answers and get your custom build. <span data-offer-line>Founding athlete price for the first 20 paid buyers, then £27.</span></p></div>
 <p id="prefillNote" class="notice" hidden>Your quiz answers have been carried over — check them below.</p>
 <form id="buildForm" novalidate>
-<div class="field"><label for="name">First name</label><input id="name" type="text" autocomplete="given-name" required></div>
+<div class="config-group" data-effect="FadeContent"><h2>You</h2><div class="config-grid"><div class="field"><label for="name">First name</label><input id="name" type="text" autocomplete="given-name" required></div>
 <div class="field"><label for="position">Position</label><select id="position"><option>Guard</option><option>Wing</option><option>Forward</option><option>Centre</option><option>No set position</option></select></div>
 <div class="field"><label for="ageBand">Age band</label><select id="ageBand"><option>13-15</option><option>16-18</option><option>19-25</option><option>26+</option></select></div>
-<div class="field"><label for="days">Days per week</label><select id="days"><option value="2">2 days</option><option value="3" selected>3 days</option><option value="4">4 days</option><option value="5">5 days</option></select></div>
+</div></div><div class="config-group" data-effect="FadeContent"><h2>Training</h2><div class="config-grid"><div class="field"><label for="days">Days per week</label><select id="days"><option value="2">2 days</option><option value="3" selected>3 days</option><option value="4">4 days</option><option value="5">5 days</option></select></div>
 <div class="field"><label for="equipment">Equipment</label><select id="equipment"><option>None</option><option>Dumbbells</option><option>Full gym</option></select></div>
 <div class="field"><label for="jumpLevel">Jump level</label><select id="jumpLevel"><option>Can touch the rim</option><option>Almost touch the rim</option><option>Can touch the wall</option><option>Never tested</option></select></div>
-<div class="field"><label for="limiter">What do you think is limiting you? (optional)</label><select id="limiter"><option value="">Not sure — use my test result</option><option>Strength</option><option>Power</option><option>Mechanics</option><option>Recovery</option></select></div>
+</div></div><div class="config-group" data-effect="FadeContent"><h2>Limiter &amp; pain</h2><div class="config-grid"><div class="field"><label for="limiter">What do you think is limiting you? (optional)</label><select id="limiter"><option value="">Not sure — use my test result</option><option>Strength</option><option>Power</option><option>Mechanics</option><option>Recovery</option></select></div>
 <div class="field"><label for="pain">Any pain when you jump or land?</label><select id="pain"><option>No</option><option>Knees</option><option>Ankles</option><option>Back</option><option>Other</option></select></div>
 <div class="field"><label for="goals">Your main goal (optional)</label><input id="goals" type="text" placeholder="e.g. dunk in a game, win more rebounds"></div>
 
-<div class="live-preview" id="livePreview" aria-live="polite">
+</div></div><div class="live-preview spotlight" data-effect="MagicBento" id="livePreview" aria-live="polite">
 <h2>Your week, previewed</h2>
-<p class="preview-line" id="previewLine">3 sessions a week · 30–50 minutes each</p>
+<p class="preview-line" id="previewLine">3 sessions a week · 30–50 minutes each</p><div class="preview-days" id="previewDays" aria-hidden="true"></div>
 <ul id="previewList"></ul>
 <p class="small muted" id="previewNote">Preview only — your full six weeks are built from these answers after checkout.</p>
 </div>
 
-<h2>Add-ons</h2>
-<label class="addon"><input type="checkbox" id="addStrength"> <span><strong>Strength add-on — +£12</strong><br><span class="muted">Extra strength sessions added into your 6 weeks.</span></span></label>
-<label class="addon" style="margin-top:12px"><input type="checkbox" id="addNutrition"> <span><strong>Nutrition Tracker add-on — +£6</strong><br><span class="muted">A simple daily tracker section inside your programme.</span></span></label>
+<h2>Add-ons</h2><p><span class="star-border" data-effect="StarBorder">Founding £17 · first 20</span></p>
+<label class="addon spotlight" data-effect="SpotlightCard BorderGlow"><input type="checkbox" id="addStrength"> <span><strong>Strength add-on — +£12</strong><br><span class="muted">Extra strength sessions added into your 6 weeks.</span></span></label>
+<label class="addon spotlight" data-effect="SpotlightCard BorderGlow" style="margin-top:12px"><input type="checkbox" id="addNutrition"> <span><strong>Nutrition Tracker add-on — +£6</strong><br><span class="muted">A simple daily tracker section inside your programme.</span></span></label>
 
 
-<div class="card total-box" style="margin-top:20px"><p class="muted">Your total</p><p class="total">Total: <span id="total" class="total-roll">£17</span></p><p class="small muted" data-offer-line>Founding athlete price for the first 20 paid buyers, then £27.</p><p><strong>14-day fit guarantee:</strong> if the plan doesn't fit you, we'll rebuild it or refund you.</p><p class="small muted">First 20 paid buyers also get the free Starter Guide + one-page warm-up. One-off payment through Stripe. No subscription.</p></div>
+<div class="card total-box spotlight" data-effect="SpotlightCard Counter" style="margin-top:20px"><p class="muted">Your total</p><p class="total">Total: <span id="total" class="total-roll">£17</span></p><p class="small muted" data-offer-line>Founding athlete price for the first 20 paid buyers, then £27.</p><p><strong>14-day fit guarantee:</strong> if the plan doesn't fit you, we'll rebuild it or refund you.</p><p class="small muted">First 20 paid buyers also get the free Starter Guide + one-page warm-up. One-off payment through Stripe. No subscription.</p></div>
 <p class="small muted">You'll pay with the email you enter at Stripe checkout — that's where your programme is sent, usually within minutes.</p>
 <button class="btn block btn-primary" type="submit" id="payBtn">Pay £17</button>
 <p class="small muted" id="oneOffNote" style="text-align:center">One-off payment. No subscription. <span data-offer-line>Founding athlete price for the first 20 paid buyers, then £27.</span></p>

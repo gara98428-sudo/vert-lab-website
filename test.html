@@ -17,6 +17,7 @@
 <meta name="twitter:image" content="https://vertlab.co.uk/og-image.png">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What does the vertical jump test tell me?", "acceptedAnswer": {"@type": "Answer", "text": "It points to your most likely limiter: strength, power, mechanics or recovery. That tells you what to train first instead of copying a generic workout."}}, {"@type": "Question", "name": "Is the vertical jump test free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. The test and your first taster session are free, with no payment needed. The full six-week custom build is £27, or £17 at the founding price for the first 20 paid buyers."}}, {"@type": "Question", "name": "How long does the test take?", "acceptedAnswer": {"@type": "Answer", "text": "About 60 seconds. There are 6 questions about your position, age, training days, equipment, jump level and any pain."}}, {"@type": "Question", "name": "What if jumping hurts?", "acceptedAnswer": {"@type": "Answer", "text": "Tell the test where it hurts. Pain routes you to recovery first, with lower-impact work. This is not a diagnosis — if pain keeps coming back, see a qualified professional such as a physio."}}]}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://vertlab.co.uk/"}, {"@type": "ListItem", "position": 2, "name": "Vertical jump test", "item": "https://vertlab.co.uk/test"}]}</script>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta name="theme-color" content="#050705">
 <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
@@ -31,7 +32,7 @@
 <div class="progress" aria-hidden="true"><i id="bar"></i></div>
 <p class="small muted progress-label"><span id="stepLabel">Question 1 of 6</span><span>Free · No payment</span></p>
 
-<div id="quiz"></div>
+<div id="quiz" data-effect="Stepper AnimatedContent"></div>
 
 <div id="gate" hidden>
 <h2>Where should we send your free taster session?</h2>
@@ -48,7 +49,7 @@
 </form>
 </div>
 
-<div id="result" hidden></div>
+<div id="result" hidden data-effect="BlurText AnimatedContent"></div>
 
 <noscript><div class="notice"><strong>The interactive test needs JavaScript.</strong> You can still read what the test does below, then enable JavaScript or email support@vertlab.co.uk to get started.</div></noscript>
 <section aria-label="About the vertical jump test" style="padding:32px 0 0">

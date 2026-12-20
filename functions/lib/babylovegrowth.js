@@ -64,6 +64,7 @@ export function shell(title, description, canonical, body, extraHead, lang) {
     + '<meta name="viewport" content="width=device-width, initial-scale=1">'
     + '<title>' + esc(title) + '</title><meta name="description" content="' + esc(description) + '">'
     + '<link rel="canonical" href="' + esc(canonical) + '">' + (extraHead || '')
+    + '<link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta name="theme-color" content="#050705">'
     + '<link rel="stylesheet" href="/styles.css"></head><body>'
     + '<header class="site"><nav class="nav"><a class="logo" href="/">VERT <span>LAB</span></a>'
     + '<div class="nav-links"><a href="/test">Free taster</a><a href="/how-to-jump-higher">Guides</a><a href="/blog">Blog</a><a href="/build">Custom build</a><a class="btn btn-quiet" href="/test">Get your free taster</a></div></nav></header>'

@@ -12,7 +12,7 @@ async function handle(context) {
   lead.status = 'unsubscribed';
   await cancelLeadSchedule(context.env, lead, null);
   await saveLead(context.env, lead);
-  return new Response('<!doctype html><title>Unsubscribed | VERT LAB</title><body style="background:#0a0f0a;color:#f2f5f0;font-family:Arial;padding:40px"><h1>Unsubscribed.</h1><p>You will not receive VERT LAB marketing emails. Transactional delivery emails for purchases still apply.</p><p><a style="color:#a3e635" href="/">vertlab.co.uk</a></p></body>', { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+  return new Response('<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Unsubscribed | VERT LAB</title><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/styles.css"></head><body><main><section><div class="wrap" style="max-width:640px"><div class="card" style="text-align:center;padding:44px 32px"><p class="eyebrow">VERT LAB</p><h1>Unsubscribed.</h1><p class="muted">You will not receive VERT LAB marketing emails. Transactional delivery emails for purchases still apply.</p><p><a class="btn secondary" href="/">Back to vertlab.co.uk</a></p></div></div></section></main></body></html>', { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
 }
 export async function onRequestGet(context) { return handle(context); }
 export async function onRequestPost(context) { return handle(context); }

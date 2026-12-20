@@ -27,13 +27,13 @@ function esc(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&
 function wrap(env, lead, subject, bodyLines, ctaText, ctaUrl) {
   const site = (env.SITE_URL || 'https://vertlab.co.uk').replace(/\/$/, '');
   const unsub = site + '/api/unsubscribe?email=' + encodeURIComponent(lead.email) + '&token=' + encodeURIComponent(lead.unsubscribeToken || '');
-  const html = '<div style="background:#0a0f0a;color:#f2f5f0;padding:28px;border-radius:16px;font-family:Arial,sans-serif">'
+  const html = '<div style="background:#050705;color:#f5f7f2;padding:36px 32px;border-radius:24px;border:1px solid #263326;font-family:Arial,Helvetica,sans-serif;line-height:1.65;max-width:640px;margin:0 auto">'
     + '<p style="color:#a3e635;font-weight:900;letter-spacing:.12em">VERT LAB</p>'
     + '<p style="color:#a3e635;font-weight:800;letter-spacing:.16em">BUILT TO ELEVATE.</p>'
     + bodyLines.map(function (l) { return '<p>' + esc(l) + '</p>'; }).join('')
-    + (ctaText ? '<p style="text-align:center;margin:24px 0"><a href="' + ctaUrl + '" style="background:#a3e635;color:#0c1206;font-weight:800;padding:14px 24px;border-radius:999px;text-decoration:none">' + esc(ctaText) + '</a></p>' : '')
-    + '<p style="font-size:12px;color:#b6c4b1">VERT LAB · vertlab.co.uk · Training information only, not medical advice. No guaranteed inches. Persistent pain: see a physio.</p>'
-    + '<p style="font-size:12px;color:#b6c4b1"><a href="' + unsub + '" style="color:#a3e635">Unsubscribe</a></p></div>';
+    + (ctaText ? '<p style="text-align:center;margin:24px 0"><a href="' + ctaUrl + '" style="background:#a3e635;color:#0c1206;font-weight:800;padding:15px 28px;border-radius:999px;display:inline-block;text-decoration:none">' + esc(ctaText) + '</a></p>' : '')
+    + '<p style="font-size:12px;color:#a7b3a2">VERT LAB · vertlab.co.uk · Training information only, not medical advice. No guaranteed inches. Persistent pain: see a physio.</p>'
+    + '<p style="font-size:12px;color:#a7b3a2"><a href="' + unsub + '" style="color:#a3e635">Unsubscribe</a></p></div>';
   const text = bodyLines.join('\n\n') + (ctaText ? '\n\n' + ctaText + ': ' + ctaUrl : '')
     + '\n\nVERT LAB — BUILT TO ELEVATE.\nUnsubscribe: ' + unsub;
   return { subject, html, text, headers: { 'List-Unsubscribe': '<' + unsub + '>', 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } };

@@ -164,7 +164,7 @@
         if (UI.buttonReset) UI.buttonReset($('payBtn'));
         $('payBtn').disabled = false; total();
         if (stickyBtn) stickyBtn.disabled = false;
-        $('payNote').textContent = 'Checkout could not start: ' + err.message + ' Please try again, or email support@vertlab.co.uk [TO CONFIRM].';
+        $('payNote').textContent = 'Checkout could not start: ' + err.message + ' Please try again, or email support@vertlab.co.uk.';
       });
   });
 })();
