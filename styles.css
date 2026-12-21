@@ -1003,3 +1003,17 @@ body.menu-open .nav-links{transform-origin:bottom right} /* origin-aware menu */
   .t-pop,.t-badge-pop,.t-shake,.t-swap,.t-content-in{animation:none}
   details summary::after{transition:none}
 }
+
+/* Fix 21 Dec: slim nav pill, menu sheet escapes glass containing block, FAQ native */
+header.site .nav{min-height:56px;align-items:center}
+header.site .logo{align-self:center}
+.menu-btn{align-self:center;margin-left:auto}
+@media(max-width:720px){
+  header.site .nav{padding:6px 6px 6px 16px;min-height:54px}
+  body.menu-open header.site .nav{backdrop-filter:none;-webkit-backdrop-filter:none;transform:none;background:transparent;border-color:transparent;box-shadow:none}
+  body.menu-open .nav-links{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));border-radius:28px;border:1px solid var(--hair);background:rgba(16,22,14,.97);padding:14px;box-shadow:0 -18px 60px rgba(0,0,0,.6)}
+  body.menu-open .nav-links a{justify-content:center;font-size:1.05rem;padding:14px}
+  body.menu-open .nav-links .btn{width:100%}
+}
+details{transition:border-color .2s ease}
+details[open] p{animation:t-swap 260ms ease-out}

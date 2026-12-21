@@ -387,35 +387,20 @@
         dx = e.clientX - startX;
         track.style.transform = base + ' translateX(' + dx + 'px) rotate(' + dx / 60 + 'deg)';
       });
-      function end() {
+      function end(cancelled) {
         if (startX === null) return;
         wrap.classList.remove('dragging');
-        var btn = dx < -56 ? $('.carousel-next', wrap) : dx > 56 ? $('.carousel-prev', wrap) : null;
+        var btn = !cancelled && dx < -56 ? $('.carousel-next', wrap) : !cancelled && dx > 56 ? $('.carousel-prev', wrap) : null;
         track.style.transform = base; /* spring back via CSS transition */
-        if (btn) btn.click(); /* ui.js owns index/status */
+        if (btn) { wrap.dataset.dragHandled = String(Date.now()); btn.click(); } /* ui.js owns index/status; flag stops its touch-swipe double-advancing */
         startX = null; dx = 0;
       }
-      wrap.addEventListener('pointerup', end);
-      wrap.addEventListener('pointercancel', end);
+      wrap.addEventListener('pointerup', function () { end(false); });
+      wrap.addEventListener('pointercancel', function () { end(true); });
       void status;
     });
 
-    /* beUI: spring accordion (details height morph, no-JS still works) */
-    $$('details').forEach(function (d) {
-      var summary = $('summary', d);
-      if (!summary || reduced || !d.animate) return;
-      summary.addEventListener('click', function (e) {
-        e.preventDefault();
-        var opening = !d.open;
-        if (opening) d.open = true;
-        var from = opening ? summary.offsetHeight : d.offsetHeight;
-        var to = opening ? d.offsetHeight : summary.offsetHeight;
-        d.style.overflow = 'hidden';
-        var anim = d.animate([{ height: from + 'px' }, { height: to + 'px' }],
-          { duration: 340, easing: 'cubic-bezier(.34,1.25,.4,1)' });
-        anim.onfinish = function () { d.style.overflow = ''; if (!opening) d.open = false; };
-      });
-    });
+    /* beUI: morphing accordion icon via CSS; native details toggle (iOS-safe) */
 
     /* Transitions.dev: price number pop + error shake + badge pop */
     var total = $('#total');

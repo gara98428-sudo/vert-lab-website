@@ -513,6 +513,7 @@
       wrap.addEventListener('touchstart', function (e) { touchX = e.touches[0].clientX; }, { passive: true });
       wrap.addEventListener('touchend', function (e) {
         if (touchX === null) return;
+        if (Date.now() - (+wrap.dataset.dragHandled || 0) < 600) { touchX = null; return; } /* motion.js drag already advanced */
         var dx = e.changedTouches[0].clientX - touchX;
         if (Math.abs(dx) > 40) show(index + (dx < 0 ? 1 : -1));
         touchX = null;
