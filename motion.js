@@ -341,3 +341,160 @@
     window.addEventListener('load', function () { ScrollTrigger.refresh(); });
   });
 })();
+
+/* ===== 10-library vanilla ports (21 Dec 2026) — own code only.
+   UIArc glide tabs · Bencho drag/fling · beUI accordion spring ·
+   Transitions.dev t-* triggers · Kobra toast swipe + command search ·
+   Libraries.dev thinking orb · EvilCharts draw trigger.
+   Runs without GSAP; reduced-motion = instant final states. */
+(function () {
+  'use strict';
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  document.addEventListener('DOMContentLoaded', function () {
+
+    /* UIArc: gliding highlight behind week/limiter button groups */
+    $$('.week-tabs, .limiter-tabs').forEach(function (group) {
+      var glide = document.createElement('span');
+      glide.className = 'tab-glide'; glide.setAttribute('aria-hidden', 'true');
+      group.insertBefore(glide, group.firstChild);
+      group.classList.add('has-glide');
+      function move() {
+        var on = $('.on', group);
+        if (!on) { glide.style.opacity = '0'; return; }
+        glide.style.opacity = '1';
+        glide.style.width = on.offsetWidth + 'px';
+        glide.style.transform = 'translateX(' + on.offsetLeft + 'px)';
+      }
+      group.addEventListener('click', function () { requestAnimationFrame(move); });
+      window.addEventListener('resize', move);
+      requestAnimationFrame(move);
+    });
+
+    /* Bencho: drag/fling testimonials, spring back under threshold */
+    $$('.testimonial-carousel').forEach(function (wrap) {
+      var track = $('.carousel-track', wrap), status = $('.carousel-status', wrap);
+      if (!track) return;
+      var startX = null, dx = 0, base = '';
+      wrap.addEventListener('pointerdown', function (e) {
+        if (e.target.closest('button')) return;
+        startX = e.clientX; dx = 0; base = track.style.transform;
+        wrap.classList.add('dragging');
+      });
+      wrap.addEventListener('pointermove', function (e) {
+        if (startX === null) return;
+        dx = e.clientX - startX;
+        track.style.transform = base + ' translateX(' + dx + 'px) rotate(' + dx / 60 + 'deg)';
+      });
+      function end() {
+        if (startX === null) return;
+        wrap.classList.remove('dragging');
+        var btn = dx < -56 ? $('.carousel-next', wrap) : dx > 56 ? $('.carousel-prev', wrap) : null;
+        track.style.transform = base; /* spring back via CSS transition */
+        if (btn) btn.click(); /* ui.js owns index/status */
+        startX = null; dx = 0;
+      }
+      wrap.addEventListener('pointerup', end);
+      wrap.addEventListener('pointercancel', end);
+      void status;
+    });
+
+    /* beUI: spring accordion (details height morph, no-JS still works) */
+    $$('details').forEach(function (d) {
+      var summary = $('summary', d);
+      if (!summary || reduced || !d.animate) return;
+      summary.addEventListener('click', function (e) {
+        e.preventDefault();
+        var opening = !d.open;
+        if (opening) d.open = true;
+        var from = opening ? summary.offsetHeight : d.offsetHeight;
+        var to = opening ? d.offsetHeight : summary.offsetHeight;
+        d.style.overflow = 'hidden';
+        var anim = d.animate([{ height: from + 'px' }, { height: to + 'px' }],
+          { duration: 340, easing: 'cubic-bezier(.34,1.25,.4,1)' });
+        anim.onfinish = function () { d.style.overflow = ''; if (!opening) d.open = false; };
+      });
+    });
+
+    /* Transitions.dev: price number pop + error shake + badge pop */
+    var total = $('#total');
+    if (total && !reduced) new MutationObserver(function () {
+      total.classList.remove('t-pop'); void total.offsetWidth; total.classList.add('t-pop');
+    }).observe(total, { childList: true, characterData: true, subtree: true });
+    if (!reduced) new MutationObserver(function (muts) {
+      muts.forEach(function (m) {
+        var el = m.target.nodeType === 1 ? m.target : m.target.parentElement;
+        var field = el && el.closest ? el.closest('.field, label, div') : null;
+        var input = field && $('input[aria-invalid="true"]', field);
+        if (input) { input.classList.remove('t-shake'); void input.offsetWidth; input.classList.add('t-shake'); }
+      });
+    }).observe(document.body, { subtree: true, childList: true, characterData: true });
+    var badge = $('.price-box .star-border');
+    if (badge && !reduced && 'IntersectionObserver' in window) {
+      new IntersectionObserver(function (en, io) {
+        if (en[0].isIntersecting) { badge.classList.add('t-badge-pop'); io.disconnect(); }
+      }, { threshold: 0.6 }).observe(badge);
+    }
+    /* text-states swap on limiter chip */
+    var chip = $('.limiter-chip strong');
+    if (chip && !reduced) new MutationObserver(function () {
+      chip.classList.remove('t-swap'); void chip.offsetWidth; chip.classList.add('t-swap');
+    }).observe(chip, { childList: true, characterData: true });
+
+    /* Kobra: toast stack swipe-dismiss */
+    new MutationObserver(function () {
+      $$('.toast').forEach(function (t) {
+        if (t.dataset.swipe) return; t.dataset.swipe = '1';
+        var x0 = null;
+        t.addEventListener('pointerdown', function (e) { x0 = e.clientX; });
+        t.addEventListener('pointermove', function (e) {
+          if (x0 !== null) t.style.transform = 'translateX(' + (e.clientX - x0) + 'px)';
+        });
+        t.addEventListener('pointerup', function (e) {
+          if (x0 !== null && Math.abs(e.clientX - x0) > 64) {
+            t.style.transition = 'opacity 150ms ease-out,transform 150ms ease-out';
+            t.style.opacity = '0'; setTimeout(function () { t.remove(); }, 160);
+          } else t.style.transform = '';
+          x0 = null;
+        });
+      });
+    }).observe(document.body, { childList: true, subtree: true });
+
+    /* Kobra: command-menu style blog search ( / or Cmd/Ctrl+K ) */
+    var search = $('#guideSearch');
+    if (search) {
+      var wrap = search.closest('.search-wrap');
+      if (wrap && !$('.cmd-kbd', wrap)) {
+        var kbd = document.createElement('span');
+        kbd.className = 'cmd-kbd'; kbd.setAttribute('aria-hidden', 'true');
+        kbd.textContent = /Mac|iPhone/.test(navigator.platform) ? '⌘K' : 'Ctrl K';
+        wrap.appendChild(kbd);
+      }
+      document.addEventListener('keydown', function (e) {
+        var typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+        if ((e.key === '/' && !typing) || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k')) {
+          e.preventDefault(); search.focus(); search.scrollIntoView({ block: 'center' });
+        }
+      });
+    }
+
+    /* Libraries.dev: thinking orb while quiz result is building */
+    var gateBtn = $('#showResultBtn');
+    if (gateBtn && !reduced) gateBtn.addEventListener('click', function () {
+      if (!$('.thinking-orb', gateBtn)) {
+        var orb = document.createElement('span');
+        orb.className = 'thinking-orb'; orb.setAttribute('aria-hidden', 'true');
+        gateBtn.insertBefore(orb, gateBtn.firstChild);
+      }
+    });
+
+    /* EvilCharts: draw when chart enters viewport */
+    $$('.evil-chart').forEach(function (chart) {
+      if (reduced || !('IntersectionObserver' in window)) { chart.classList.add('ec-in'); return; }
+      new IntersectionObserver(function (en, io) {
+        if (en[0].isIntersecting) { chart.classList.add('ec-in'); io.disconnect(); }
+      }, { threshold: 0.4 }).observe(chart);
+    });
+  });
+})();

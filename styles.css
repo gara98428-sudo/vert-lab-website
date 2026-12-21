@@ -916,3 +916,90 @@ footer.site{padding:72px 0 40px}
   .week-tab:active,.limiter-tab:active{transform:none}
 }
 @media print{.court-scene{display:none!important}.hero{min-height:auto}}
+
+/* ===== 10-library pattern ports (21 Dec 2026) — own vanilla code, no
+   external/React/Tailwind source. Mapping:
+   MotionSites=hero depth/timing · HorizonX=liquid glass+motion kit ·
+   Libraries.dev=border beam+thinking orb · Bencho=drag/fling cards ·
+   BoardUI=stat/chart tokens · beUI=morph accordion · Transitions.dev=t-* ·
+   UIArc=calm tokens+glide tabs+ring · Kobra=toast/search polish ·
+   EvilCharts=designed SVG chart. One effect per element. */
+:root{
+  /* HorizonX motion kit + UIArc calm tokens */
+  --t-enter:220ms; --t-exit:150ms; --t-spring:cubic-bezier(.34,1.4,.4,1);
+  --board-surface:linear-gradient(165deg,rgba(34,46,29,.9),rgba(10,15,9,.95));
+  --board-hair:rgba(217,249,157,.14);
+}
+/* MotionSites: layered hero depth spec (scene<aurora<copy<card) */
+.hero{perspective:1200px}
+.hero .court-scene{transform:translateZ(-60px) scale(1.06)}
+.hero .aurora{transform:translateZ(-30px)}
+.hero .wrap{transform:translateZ(0)}
+.tilt-scene{transform:translateZ(24px)}
+/* HorizonX: liquid-glass chrome (specular edge + saturation) */
+header.site .nav,header.site-header{background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(18,24,16,.72));backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);box-shadow:0 18px 50px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(255,255,255,.05)}
+.sticky-cta,.sticky-pay{backdrop-filter:blur(20px) saturate(170%);-webkit-backdrop-filter:blur(20px) saturate(170%)}
+/* Libraries.dev: border beam on ONE card (pricing) */
+@property --beam{syntax:"<angle>";initial-value:0deg;inherits:false}
+.border-beam{position:relative}
+.border-beam::after{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1.5px;background:conic-gradient(from var(--beam),transparent 0 72%,rgba(217,249,157,.95) 84%,transparent 96%);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;animation:beam-travel 5s linear infinite}
+@keyframes beam-travel{to{--beam:360deg}}
+/* Libraries.dev: thinking orb (real wait: quiz gate submit) */
+.thinking-orb{display:inline-block;width:14px;height:14px;margin-right:8px;border-radius:50%;vertical-align:-2px;background:radial-gradient(circle at 32% 30%,#ecfccb,var(--accent) 55%,#365314);box-shadow:0 0 14px rgba(163,230,53,.8);animation:orb-pulse 900ms ease-in-out infinite}
+@keyframes orb-pulse{50%{transform:scale(1.35);opacity:.65}}
+/* Bencho: physical drag/fling testimonial track */
+.testimonial-carousel{touch-action:pan-y;cursor:grab}
+.testimonial-carousel.dragging{cursor:grabbing}
+.testimonial-carousel.dragging .carousel-track{transition:none}
+.testimonial-carousel.dragging .carousel-slide{transform:scale(.985)}
+.carousel-track{will-change:transform}
+/* BoardUI: dashboard-grade stat cards, tabular numbers */
+.hero-stats{gap:12px;justify-content:center}
+.hero-stats span{background:var(--board-surface);border:1px solid var(--board-hair);border-radius:18px;padding:14px 20px;font-variant-numeric:tabular-nums;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 14px 34px rgba(0,0,0,.35)}
+.hero-stats b{font-size:1.35rem;letter-spacing:-.02em}
+.total-box,.live-preview{font-variant-numeric:tabular-nums}
+/* beUI: morphing accordion icon + spring open (JS height anim) */
+details summary{position:relative;list-style:none}
+details summary::-webkit-details-marker{display:none}
+details summary::after{content:"+";position:absolute;right:4px;top:50%;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--board-hair);color:var(--accent);font-weight:800;transform:translateY(-50%) rotate(0);transition:transform 320ms var(--t-spring),background-color var(--t-enter) ease-out}
+details[open] summary::after{transform:translateY(-50%) rotate(45deg);background:rgba(163,230,53,.16)}
+details summary{padding-right:44px}
+/* Transitions.dev: portable t-* utilities */
+.t-pop{animation:t-pop 360ms var(--t-spring)}
+@keyframes t-pop{0%{transform:scale(1.16)}100%{transform:scale(1)}}
+.t-badge-pop{animation:t-badge 480ms var(--t-spring)}
+@keyframes t-badge{0%{transform:scale(.7)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+.t-shake{animation:t-shake 380ms ease-out}
+@keyframes t-shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+.t-swap{animation:t-swap var(--t-enter) ease-out}
+@keyframes t-swap{from{opacity:0;transform:translateY(6px)}}
+body.menu-open .nav-links{transform-origin:bottom right} /* origin-aware menu */
+.skeleton{position:relative;overflow:hidden} /* skeleton-to-content shimmer exists; fade in */
+.t-content-in{animation:t-swap 300ms ease-out}
+/* UIArc: gliding button-group highlight (week/limiter tabs) */
+.week-tabs,.limiter-tabs{position:relative}
+.tab-glide{position:absolute;top:0;left:0;height:100%;border-radius:999px;background:var(--accent);transition:transform 340ms var(--t-spring),width 340ms var(--t-spring);pointer-events:none;z-index:0}
+.limiter-tabs .tab-glide{background:rgba(163,230,53,.2)}
+.week-tabs.has-glide .week-tab,.limiter-tabs.has-glide .limiter-tab{position:relative;z-index:1;background:transparent;border-color:transparent}
+.week-tabs.has-glide .week-tab.on{color:var(--on-accent)}
+.preview-ring .ring-fill{transition:stroke-dashoffset 700ms cubic-bezier(.32,.72,0,1)} /* ring morph */
+/* Kobra: quiet polish — toast swipe, command search */
+.toast{pointer-events:auto;touch-action:pan-x;cursor:grab}
+.search-wrap .cmd-kbd{position:absolute;right:14px;top:50%;transform:translateY(-50%);font:600 .72rem system-ui;color:var(--muted);border:1px solid var(--board-hair);border-bottom-width:2px;border-radius:6px;padding:2px 7px;pointer-events:none}
+.search-wrap{position:relative}
+/* EvilCharts: designed SVG week-intensity chart */
+.evil-chart{width:100%;height:auto;display:block}
+.evil-chart .ec-line{stroke-dasharray:600;stroke-dashoffset:600}
+.evil-chart.ec-in .ec-line{animation:ec-draw 1.4s cubic-bezier(.32,.72,0,1) forwards}
+.evil-chart .ec-area{opacity:0;transition:opacity 900ms ease-out 500ms}
+.evil-chart.ec-in .ec-area{opacity:1}
+.evil-chart .ec-dot{transform-origin:center;transform-box:fill-box}
+.evil-chart.ec-in .ec-dot{animation:t-badge 500ms var(--t-spring) both}
+@keyframes ec-draw{to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion: reduce){
+  .border-beam::after,.thinking-orb,.evil-chart .ec-line,.evil-chart.ec-in .ec-dot{animation:none}
+  .evil-chart .ec-line{stroke-dashoffset:0}.evil-chart .ec-area{opacity:1;transition:none}
+  .tab-glide{transition:none}
+  .t-pop,.t-badge-pop,.t-shake,.t-swap,.t-content-in{animation:none}
+  details summary::after{transition:none}
+}

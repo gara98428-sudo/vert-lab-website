@@ -65,7 +65,7 @@ export function shell(title, description, canonical, body, extraHead, lang) {
     + '<title>' + esc(title) + '</title><meta name="description" content="' + esc(description) + '">'
     + '<link rel="canonical" href="' + esc(canonical) + '">' + (extraHead || '')
     + '<link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta name="theme-color" content="#050705">'
-    + '<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://unpkg.com" crossorigin><link rel="stylesheet" href="/styles.css?v=20261220g"></head><body>'
+    + '<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://unpkg.com" crossorigin><link rel="stylesheet" href="/styles.css?v=20261221a"></head><body>'
     + '<header class="site"><nav class="nav"><a class="logo" href="/">VERT <span>LAB</span></a>'
     + '<div class="nav-links"><a href="/test">Free taster</a><a href="/how-to-jump-higher">Guides</a><a href="/blog">Blog</a><a href="/build">Custom build</a><a class="btn btn-quiet" href="/test">Get your free taster</a></div></nav></header>'
     + '<main><section><div class="wrap article">' + body + '</div></section></main>'
@@ -74,5 +74,5 @@ export function shell(title, description, canonical, body, extraHead, lang) {
     + '<div><strong>Guides</strong><a href="/how-to-jump-higher">How to jump higher</a><a href="/blog">Blog</a><a href="/test">Find your limiter</a></div>'
     + '<div><strong>Help</strong><a href="/team">Teams &amp; clubs</a><a href="/results">Results</a><a href="/refund">Refund policy</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a></div></div>'
     + '<p class="small muted fine">© 2026 VERT LAB. vertlab.co.uk</p></div></footer>'
-    + '<script src="/main.js?v=20261220g" defer></script><script src="/ui.js?v=20261220g" defer></script><script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js" defer></script><script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/ScrollTrigger.min.js" defer></script><script src="https://unpkg.com/lenis@1.3.30/dist/lenis.min.js" defer></script><script src="/motion.js?v=20261220g" defer></script></body></html>';
+    + '<script src="/main.js?v=20261221a" defer></script><script src="/ui.js?v=20261221a" defer></script><script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js" defer></script><script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/ScrollTrigger.min.js" defer></script><script src="https://unpkg.com/lenis@1.3.30/dist/lenis.min.js" defer></script><script src="/motion.js?v=20261221a" defer></script></body></html>';
 }
