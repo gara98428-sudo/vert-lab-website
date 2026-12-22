@@ -6,7 +6,7 @@ import { sendEmail } from '../lib/email.js';
 import { generateTaster, encodeInputs } from '../lib/programme.js';
 import { tasterPdfBase64 } from '../lib/pdf.js';
 import { getOffer } from '../lib/offer.js';
-import { getLead, saveLead, newToken, scheduleMessages, tasterMessages, cancelLeadSchedule } from '../lib/flows.js';
+import { getLead, saveLead, newToken, scheduleMessages, tasterMessages, limiterFixMessages, cancelLeadSchedule } from '../lib/flows.js';
 
 const LIMITERS = ['Strength', 'Power', 'Mechanics', 'Recovery'];
 
@@ -33,6 +33,8 @@ export async function onRequestPost(context) {
     limiter: result, jumpLevel: answers.jumpLevel, goals: answers.goals || '',
     pain: answers.pain || 'No',
   };
+  const measurements = validateMeasurements(answers);
+  const goal = ['Touch the rim', 'Dunk', 'Jump higher'].includes(answers.goal) ? answers.goal : null;
   const taster = generateTaster(inputs);
   const siteUrl = (env.SITE_URL || 'https://vertlab.co.uk').replace(/\/$/, '');
   const utm = body.utm && typeof body.utm === 'object' ? body.utm : {};
@@ -55,19 +57,22 @@ export async function onRequestPost(context) {
   Object.assign(lead, {
     firstName, email: email.toLowerCase(), parentEmail: parentEmail || null,
     marketing: body.marketing === true, answers, result, utm,
-    position: answers.position, pain: answers.pain || 'No',
+    position: answers.position, pain: answers.pain || 'No', measurements, goal,
     status: lead.status === 'purchased' ? 'purchased' : 'taster_sent',
     tasterSentAt: new Date().toISOString(),
   });
   if (!lead.unsubscribeToken) lead.unsubscribeToken = newToken();
   await cancelLeadSchedule(env, lead, ['abandoned_questionnaire']);
   const leadSaved = await saveLead(env, lead).catch(() => false);
+  const measureLine = measurements
+    ? 'Your vertical: ' + measurements.verticalCm + 'cm. Gap to the rim (305cm): ' + (measurements.rimGapCm > 0 ? measurements.rimGapCm + 'cm' : 'already at rim height') + '. Dunk estimate (~320cm): ' + (measurements.dunkGapCm > 0 ? measurements.dunkGapCm + 'cm to go' : 'in estimate range') + '. Estimate only, no guaranteed inches. Retest the same way on day 7.'
+    : 'No measurements added. Mark your standing reach and highest jump reach on a wall so your day 7 retest means something.';
   const to = parentEmail || email;
   const emailResult = await sendEmail(env, {
     to,
-    subject: 'Your free VERT LAB taster session, ' + firstName,
-    html: '<p>Hi ' + escapeHtml(firstName) + ',</p><p>Your limiter is <strong>' + escapeHtml(result) + '</strong>. Your free taster session is attached as a PDF and ready to view here: <a href="' + tasterUrl + '">Open your taster session</a>.</p>' + taster.html + '<p style="text-align:center;margin:24px 0"><a href="' + buildUrl + '" style="background:#a3e635;color:#0c1206;font-weight:800;padding:15px 28px;border-radius:999px;display:inline-block;text-decoration:none">Your other 5 weeks are ready</a></p><p>' + escapeHtml(priceLine) + ' 14-day fit guarantee: if the plan does not fit you, we will rebuild it or refund you.</p><p>VERT LAB — BUILT TO ELEVATE.</p>',
-    text: 'Hi ' + firstName + ',\n\nYour limiter is ' + result + '. Open your free taster session: ' + tasterUrl + '\n\n' + taster.text + '\n\nYour other 5 weeks are ready: ' + buildUrl + '\n' + priceLine + ' 14-day fit guarantee: if the plan does not fit you, we will rebuild it or refund you.\n\nVERT LAB — BUILT TO ELEVATE.',
+    subject: 'Day 0: your free 7-Day ' + result + ' Fix, ' + firstName,
+    html: '<p>Hi ' + escapeHtml(firstName) + ',</p><p>Day 0 of your free 7-Day Limiter Fix. Your limiter is <strong>' + escapeHtml(result) + '</strong>.</p><p>' + escapeHtml(measureLine) + '</p><p>Your taster session is attached as a PDF and ready to view here: <a href="' + tasterUrl + '">Open your taster session</a>.</p>' + (lead.marketing === true ? '<p>One short session lands each day for the next 7 days, with a retest on day 7.</p>' : '<p>Want days 1-7 by email? Re-take the test and tick the 7-day box, or reply and ask.</p>') + taster.html + '<p style="text-align:center;margin:24px 0"><a href="' + buildUrl + '" style="background:#a3e635;color:#0c1206;font-weight:800;padding:15px 28px;border-radius:999px;display:inline-block;text-decoration:none">Your other 5 weeks are ready</a></p><p>' + escapeHtml(priceLine) + ' 14-day fit guarantee: if the plan does not fit you, we will rebuild it or refund you.</p><p>VERT LAB — BUILT TO ELEVATE.</p>',
+    text: 'Hi ' + firstName + ',\n\nDay 0 of your free 7-Day Limiter Fix. Your limiter is ' + result + '.\n' + measureLine + '\nOpen your taster session: ' + tasterUrl + '\n\n' + taster.text + '\n\nYour other 5 weeks are ready: ' + buildUrl + '\n' + priceLine + ' 14-day fit guarantee: if the plan does not fit you, we will rebuild it or refund you.\n\nVERT LAB — BUILT TO ELEVATE.',
     attachments: [{
       filename: 'VERT-LAB-Free-Taster-' + firstName.replace(/[^a-z0-9]+/gi, '-') + '.pdf',
       content: tasterPdfBase64(taster),
@@ -75,8 +80,19 @@ export async function onRequestPost(context) {
   });
   let scheduled = [];
   if (lead.marketing === true && lead.status !== 'purchased') {
-    scheduled = await scheduleMessages(env, lead, tasterMessages(env, lead, buildUrl, tasterUrl)).catch(() => []);
+    scheduled = await scheduleMessages(env, lead, limiterFixMessages(env, lead, buildUrl, tasterUrl).concat(tasterMessages(env, lead, buildUrl, tasterUrl).filter(function (x) { return x.delayHours > 168; }))).catch(() => []);
   }
   return Response.json({ ok: true, result, emailSent: emailResult.sent === true, leadSaved, tasterUrl, offer, scheduled: scheduled.filter(function (x) { return x.sent; }).length });
 }
 function escapeHtml(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+
+function validateMeasurements(a) {
+  const standing = parseFloat(a.standingReachCm), jump = parseFloat(a.jumpReachCm), height = parseFloat(a.heightCm);
+  if (!isFinite(standing) || !isFinite(jump)) return null;
+  if (standing < 140 || standing > 290 || jump < 160 || jump > 390) return null;
+  const vertical = jump - standing;
+  if (vertical < 5 || vertical > 130) return null;
+  const r = function (n) { return Math.round(n * 10) / 10; };
+  return { standingReachCm: standing, jumpReachCm: jump, heightCm: (isFinite(height) && height >= 120 && height <= 235) ? height : null,
+    verticalCm: r(vertical), rimGapCm: r(305 - jump), dunkGapCm: r(320 - jump) };
+}

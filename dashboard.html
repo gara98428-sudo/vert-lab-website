@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow"><title>VERT LAB Dashboard</title><link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta name="theme-color" content="#050705">
-<link rel="stylesheet" href="/styles.css?v=20261221c"></head>
+<link rel="stylesheet" href="/styles.css?v=20261221d"></head>
 <body><main class="section">
 <p class="eyebrow">VERT LAB · BUILT TO ELEVATE.</p><h1>Growth dashboard</h1>
 <form id="login" class="card"><label>Admin password <input id="password" type="password" required></label>
@@ -18,7 +18,7 @@ fetch('/api/admin/dashboard',{method:'POST',headers:{'Content-Type':'application
  var f=d.funnel;
  document.getElementById('out').innerHTML=
  '<div class="card"><h2>North star: paid orders</h2><p><strong>'+f.paidOrders+'</strong> paid orders · '+money(f.revenuePence)+' revenue · '+money(f.averageOrderPence)+' average order</p><p>Founding: '+(d.offer?d.offer.sold+' sold, '+d.offer.remaining+' left':'unknown')+'</p></div>'
- +table('Funnel',{Visits:f.visits,'Questionnaire starts':f.questionnaireStarts,'Questionnaire completes':f.questionnaireCompletes,'Email captures':f.emailCaptures,'Taster views':f.tasterViews,'Checkout views':f.checkoutViews,'Checkout starts':f.checkoutStarts,Leads:f.leads,Tasters:f.tasters,Buyers:f.buyers,'Taster to sale %':f.tasterToSalePct,'Beta applications':d.betaApplications,'Marketing consent':d.marketingConsent})
+ +table('Funnel',{Visits:f.visits,'Questionnaire starts':f.questionnaireStarts,'Questionnaire completes':f.questionnaireCompletes,'Email captures':f.emailCaptures,'Taster views':f.tasterViews,'Checkout views':f.checkoutViews,'Checkout starts':f.checkoutStarts,'Test starts (v2)':f.testStarts,'Test completes (v2)':f.testCompletes,'Parent share clicks':f.shareClicks,'Parents page views':f.parentsViews,Leads:f.leads,Tasters:f.tasters,Buyers:f.buyers,'Taster to sale %':f.tasterToSalePct,'Beta applications':d.betaApplications,'Marketing consent':d.marketingConsent})
  +table('Lead status',d.leadStatus)+table('Limiter',d.limiter)+table('Position',d.position)+table('Pain',d.pain)+table('Lead sources',d.sources)
  +'<p>Updated '+d.generatedAt+'</p>';
  document.getElementById('status').textContent='';

@@ -44,6 +44,64 @@ function segmentLine(lead) {
   if (lead.position === 'Centre') return 'For a centre, landing, second jump and strength through contact win boards.';
   return 'Custom build beats generic: position, equipment, schedule and pain all change the work.';
 }
+
+const LIMITER_FIX_DAYS = {
+  Strength: [
+    ['Split squat, slow lower', '3 x 8 each leg, lowering for 3 seconds. Chest tall, front knee tracks over toes. Rest 60-90 seconds between sets.'],
+    ['Single-leg strength', '2 x 10 split squats each leg plus 2 x 12 calf raises. Slow and controlled beats heavy and sloppy.'],
+    ['Landing quality', '4 x 3 small jumps, land soft and hold 1 second. Quiet landings only.'],
+    ['Strength + jump', '3 rounds: 6 split squats each leg, then 3 tall jumps with full recovery between jumps.'],
+    ['Easier day', 'Walk 15-20 minutes, gentle mobility. Recovery is training too.'],
+    ['Single-leg strength, round 2', '3 x 8 split squats each leg. If last time felt easy, slow the lower to 4 seconds.'],
+    ['Retest day', 'Same wall, same shoes, same warm-up. Standing reach, then highest jump reach. Reply with both numbers.'],
+  ],
+  Power: [
+    ['Double jumps', '5 x 2 reps. Jump, land, jump again straight away. Full recovery between sets.'],
+    ['Quick hops, low volume', '4 x 5 small fast hops. Fast off the floor, soft landings. Stop if contacts get slow.'],
+    ['Landing quality', '4 x 3 jumps, land soft and hold 1 second. Power needs brakes too.'],
+    ['Double jumps + game jumps', '4 x 2 double jumps, then 4 approach jumps. Full recovery. Quality over quantity.'],
+    ['Easier day', 'Walk 15-20 minutes, gentle mobility. Fresh legs jump higher.'],
+    ['Fast contacts', '5 x 3 quick hops. Short ground time, tall posture, stop the set when speed drops.'],
+    ['Retest day', 'Same wall, same shoes, same warm-up. Standing reach, then highest jump reach. Reply with both numbers.'],
+  ],
+  Mechanics: [
+    ['Rapid taps', '3 x 5 reps, hands high. Small fast jumps with a quick arm swing. Jump tall, not just hard.'],
+    ['Approach and take-off', '6 approach jumps at 70% effort. Practise the last two steps and arm swing timing.'],
+    ['Landing quality', '4 x 3 jumps, land soft and hold 1 second. Film one set from the side if you can.'],
+    ['Rapid taps + rim touches', '3 x 5 rapid taps, then 5 max-effort touches. Full recovery between max jumps.'],
+    ['Easier day', 'Walk 15-20 minutes, gentle mobility. Let the nervous system recharge.'],
+    ['Arm swing timing', '4 x 4 jumps focusing only on swinging arms up hard as you leave the floor.'],
+    ['Retest day', 'Same wall, same shoes, same warm-up. Standing reach, then highest jump reach. Reply with both numbers.'],
+  ],
+  Recovery: [
+    ['Pain-free movement only', 'No jumping. Walk, stretch gently, move only in ways that do not hurt.'],
+    ['Walking + mobility', '15-20 minute walk plus gentle mobility. Note honestly: is pain settling, same, or worse?'],
+    ['Check in', 'If pain keeps coming back, see a qualified professional before jumping again. This is not a diagnosis.'],
+    ['Gentle strength, pain-free range', '2 x 8 slow sit-to-stands from a chair, only if completely pain-free. Stop if pain appears.'],
+    ['Easier day', 'Walk and rest. Recovery first, always.'],
+    ['Pain-free movement', 'Gentle mobility again. Only progress when daily movement is pain-free.'],
+    ['Retest check', 'Do not max-jump through pain. If fully pain-free and cleared to jump, retest gently: standing reach, then jump reach. Otherwise reply and tell us how it feels.'],
+  ],
+};
+export function limiterFixMessages(env, lead, buildUrl, tasterUrl) {
+  const name = lead.firstName || 'Player';
+  const limiter = LIMITER_FIX_DAYS[lead.result] ? lead.result : 'Power';
+  const days = LIMITER_FIX_DAYS[limiter];
+  const price = 'Founding athlete price is £17 for the first 20 paid buyers, then £27. 14-day fit guarantee: rebuild or refund if it does not fit you.';
+  const m = lead.measurements;
+  const measureLine = m ? 'Your starting vertical: ' + m.verticalCm + 'cm. Gap to the rim: ' + (m.rimGapCm > 0 ? m.rimGapCm + 'cm' : 'already at rim height') + '. Day 7 we measure again, same way.' : 'No measurements yet? Mark standing reach and jump reach on a wall today so day 7 means something.';
+  return days.map(function (d, i) {
+    const day = i + 1;
+    const lines = ['Hi ' + name + ',', 'Day ' + day + ' of your 7-Day ' + limiter + ' Fix: ' + d[0] + '.', d[1]];
+    if (day === 1) lines.push(measureLine);
+    if (day === 2) lines.push('Two days in. The full six weeks builds on exactly this, progressed week by week around your position, equipment, schedule and pain. ' + price);
+    if (day === 7) lines.push('Real numbers only. No guaranteed inches — just honest measurement. ' + price);
+    lines.push('Check-in: reply with done / skipped / pain, and one honest word on how it felt.');
+    const cta = day === 2 || day === 7 ? ['Build my custom plan', buildUrl] : ['Open my Day 0 taster', tasterUrl];
+    return { delayHours: day * 24, kind: 'limiter_fix_day_' + day, message: wrap(env, lead, 'Day ' + day + ': ' + d[0] + ' — your ' + limiter + ' fix', lines, cta[0], cta[1]) };
+  });
+}
+
 export function tasterMessages(env, lead, buildUrl, tasterUrl) {
   const name = lead.firstName || 'Player';
   const limiter = lead.result || 'Power';
@@ -116,5 +174,5 @@ export async function cancelLeadSchedule(env, lead, kinds) {
 }
 export async function foundingLine(env) {
   const offer = await getOffer(env).catch(() => null);
-  return offer && offer.founding ? 'Founding athlete price: £17, ' + offer.remaining + ' of 20 left, then £27.' : 'Full custom build: £27 one-off.';
+  return offer && offer.founding ? 'Founding athlete price: £17 one-off.' : 'Full custom build: £27 one-off.';
 }

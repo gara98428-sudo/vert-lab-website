@@ -20,7 +20,7 @@
     document.querySelectorAll('[data-offer-price]').forEach(function (el) { el.textContent = fmt(offer.basePence); });
     document.querySelectorAll('[data-offer-line]').forEach(function (el) {
       el.textContent = offer.founding
-        ? 'First 20 paid buyers' + (offer.remaining !== null ? ' — ' + offer.remaining + ' left' : '') + ', then £27.'
+        ? ''
         : '£27 one-off. No subscription.';
     });
     document.querySelectorAll('[data-offer-cta]').forEach(function (el) {
@@ -45,7 +45,8 @@
     document.querySelectorAll('[data-year]').forEach(function (el) { el.textContent = new Date().getFullYear(); });
     applyOffer();
     window.VERTLAB.track('visit');
-    if (/\/test/.test(location.pathname)) window.VERTLAB.track('questionnaire_start');
+    if (/\/test/.test(location.pathname)) { window.VERTLAB.track('questionnaire_start'); window.VERTLAB.track('test_start'); }
+    if (/\/parents/.test(location.pathname)) window.VERTLAB.track('parents_view');
     if (/\/build/.test(location.pathname)) window.VERTLAB.track('checkout_view');
     if (/\/taster/.test(location.pathname)) window.VERTLAB.track('taster_view');
     fetch('/api/offer').then(function (r) { return r.json(); }).then(function (j) {

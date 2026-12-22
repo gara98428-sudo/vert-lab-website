@@ -118,7 +118,7 @@
     var sub = $('stickySub');
     if (sub) {
       sub.textContent = offer && offer.founding && offer.remaining !== null && offer.remaining !== undefined
-        ? 'Founding price — ' + offer.remaining + ' of 20 left · one-off'
+        ? 'Founding price · one-off'
         : 'One-off · no subscription';
     }
     return p;

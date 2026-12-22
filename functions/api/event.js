@@ -1,5 +1,5 @@
 // Anonymous funnel counters. No personal data stored.
-const TYPES = ['visit', 'questionnaire_start', 'questionnaire_complete', 'email_capture', 'taster_view', 'checkout_view', 'checkout_start'];
+const TYPES = ['visit', 'questionnaire_start', 'questionnaire_complete', 'email_capture', 'taster_view', 'checkout_view', 'checkout_start', 'test_start', 'test_complete', 'share_click', 'parents_view'];
 export async function onRequestPost(context) {
   const { request, env } = context;
   let body = {};

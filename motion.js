@@ -313,7 +313,7 @@
     if (result) {
       new MutationObserver(function () {
         if (result.hidden) return;
-        var badge = $('.result-badge', result);
+        var badge = document.body.classList.contains('funnel-v3') ? null : $('.result-badge', result);
         if (badge && !$('.result-ring', result)) {
           var ringWrap = document.createElement('div');
           ringWrap.className = 'result-ring';
@@ -327,6 +327,17 @@
             { strokeDashoffset: c * 0.18, duration: 1.1, ease: 'expo.out', delay: 0.2 });
           gsap.from(ringWrap, { scale: 0.8, opacity: 0, duration: 0.7, ease: 'back.out(1.8)' });
         }
+        $$('[data-count]', result).forEach(function (el, i) {
+          var target = parseFloat(el.getAttribute('data-count')) || 0;
+          var obj = { v: 0 };
+          gsap.to(obj, { v: target, duration: 1.15, delay: 0.35 + i * 0.14, ease: 'expo.out',
+            onUpdate: function () { el.textContent = Math.round(obj.v * 10) / 10; },
+            onComplete: function () { el.textContent = target; } });
+        });
+        $$('[data-rim-fill]', result).forEach(function (el) {
+          gsap.fromTo(el, { scaleX: 0 }, { scaleX: (parseFloat(el.getAttribute('data-rim-fill')) || 0) / 100,
+            duration: 1.25, delay: 0.45, ease: 'expo.out' });
+        });
         gsap.from($$('h2, h3, p, li, .btn', result).slice(0, 10),
           { opacity: 0, y: 22, duration: 0.65, ease: 'expo.out', stagger: 0.06, overwrite: 'auto', clearProps: 'transform' });
       }).observe(result, { attributes: true, attributeFilter: ['hidden'] });
@@ -473,6 +484,63 @@
         gateBtn.insertBefore(orb, gateBtn.firstChild);
       }
     });
+
+    /* Funnel result fallback: count-ups + rim bar without GSAP */
+    var resultEl = $('#result');
+    if (resultEl && typeof window.gsap === 'undefined') {
+      new MutationObserver(function () {
+        if (resultEl.hidden) return;
+        $$('[data-count]', resultEl).forEach(function (el) {
+          var target = parseFloat(el.getAttribute('data-count')) || 0;
+          if (reduced || !el.animate) { el.textContent = target; return; }
+          var t0 = null;
+          function tick(t) {
+            if (!t0) t0 = t;
+            var k = Math.min(1, (t - t0) / 1000);
+            el.textContent = Math.round(target * (1 - Math.pow(1 - k, 3)) * 10) / 10;
+            if (k < 1) requestAnimationFrame(tick); else el.textContent = target;
+          }
+          requestAnimationFrame(tick);
+        });
+        $$('[data-rim-fill]', resultEl).forEach(function (el) {
+          el.style.transform = 'scaleX(' + ((parseFloat(el.getAttribute('data-rim-fill')) || 0) / 100) + ')';
+        });
+      }).observe(resultEl, { attributes: true, attributeFilter: ['hidden'] });
+    }
+    if (resultEl && reduced) {
+      new MutationObserver(function () {
+        if (resultEl.hidden) return;
+        $$('[data-count]', resultEl).forEach(function (el) { el.textContent = el.getAttribute('data-count'); });
+        $$('[data-rim-fill]', resultEl).forEach(function (el) {
+          el.style.transform = 'scaleX(' + ((parseFloat(el.getAttribute('data-rim-fill')) || 0) / 100) + ')';
+        });
+      }).observe(resultEl, { attributes: true, attributeFilter: ['hidden'] });
+    }
+
+    /* Parents page: scroll-reveal sections + summary card */
+    if (document.body.classList.contains('parents-page')) {
+      var bits = $$('.fv3-parents > .fv3-card, .fv3-parents > .fv3-price, .fv3-parents > .fv3-faq, .fv3-hero > *');
+      bits.forEach(function (el) { el.classList.add('funnel-reveal'); });
+      if (reduced || !('IntersectionObserver' in window)) {
+        bits.forEach(function (el) { el.classList.add('in'); });
+      } else {
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (en, i) {
+            if (en.isIntersecting) {
+              en.target.style.transitionDelay = (Math.min(i, 4) * 60) + 'ms';
+              en.target.classList.add('in');
+              io.unobserve(en.target);
+            }
+          });
+        }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+        bits.forEach(function (el) { io.observe(el); });
+      }
+      var summary = $('#resultSummary');
+      if (summary && !summary.hidden && !reduced && summary.animate) {
+        summary.animate([{ opacity: 0, transform: 'translateY(24px) scale(.98)' }, { opacity: 1, transform: 'none' }],
+          { duration: 650, delay: 150, easing: 'cubic-bezier(.23,1,.32,1)', fill: 'backwards' });
+      }
+    }
 
     /* EvilCharts: draw when chart enters viewport */
     $$('.evil-chart').forEach(function (chart) {

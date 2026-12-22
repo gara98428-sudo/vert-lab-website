@@ -1,77 +1,79 @@
 <!doctype html>
 <html lang="en-GB">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Vertical Jump Test: What's Limiting You? | VERT LAB</title>
-<meta name="description" content="Free vertical jump test: what's limiting my vertical? Answer 6 questions, find your limiter and get a free taster session by email.">
+<meta name="description" content="Free vertical jump test: what's limiting my vertical? Answer 6 questions, add your reach measurements, find your limiter and get a free 7-Day Limiter Fix by email.">
 <link rel="canonical" href="https://vertlab.co.uk/test">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="VERT LAB">
 <meta property="og:title" content="Vertical Jump Test: What's Limiting You? | VERT LAB">
-<meta property="og:description" content="Free vertical jump test: what's limiting my vertical? Answer 6 questions, find your limiter and get a free taster session by email.">
+<meta property="og:description" content="Free vertical jump test: what's limiting my vertical? Answer 6 questions, add your reach measurements, find your limiter and get a free 7-Day Limiter Fix by email.">
 <meta property="og:url" content="https://vertlab.co.uk/test">
 <meta property="og:image" content="https://vertlab.co.uk/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Vertical Jump Test: What's Limiting You? | VERT LAB">
-<meta name="twitter:description" content="Free vertical jump test: what's limiting my vertical? Answer 6 questions, find your limiter and get a free taster session by email.">
+<meta name="twitter:description" content="Free vertical jump test: what's limiting my vertical? Answer 6 questions, add your reach measurements, find your limiter and get a free 7-Day Limiter Fix by email.">
 <meta name="twitter:image" content="https://vertlab.co.uk/og-image.png">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What does the test tell me?", "acceptedAnswer": {"@type": "Answer", "text": "Your most likely limiter: strength, power, mechanics or recovery."}}, {"@type": "Question", "name": "Is it free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes — test and taster, no payment. Build is £17 founding (first 20), then £27."}}, {"@type": "Question", "name": "How long?", "acceptedAnswer": {"@type": "Answer", "text": "About 60 seconds. 6 questions."}}, {"@type": "Question", "name": "What if jumping hurts?", "acceptedAnswer": {"@type": "Answer", "text": "Pain routes you to recovery. Not a diagnosis — persistent pain needs a physio."}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What does the test tell me?", "acceptedAnswer": {"@type": "Answer", "text": "Your most likely limiter: strength, power, mechanics or recovery."}}, {"@type": "Question", "name": "Is it free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes — test, taster and 7-Day Limiter Fix, no payment. Build is £17 founding (first 20), then £27."}}, {"@type": "Question", "name": "How long?", "acceptedAnswer": {"@type": "Answer", "text": "About 60 seconds. 6 questions plus optional measurements."}}, {"@type": "Question", "name": "What if jumping hurts?", "acceptedAnswer": {"@type": "Answer", "text": "Pain routes you to recovery. Not a diagnosis — persistent pain needs a physio."}}]}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://vertlab.co.uk/"}, {"@type": "ListItem", "position": 2, "name": "Vertical jump test", "item": "https://vertlab.co.uk/test"}]}</script>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta name="theme-color" content="#050705">
-<link rel="stylesheet" href="/styles.css?v=20261221c">
+<link rel="stylesheet" href="/styles.css?v=20261222a">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://unpkg.com" crossorigin></head>
-<body>
-<header class="site"><nav class="nav">
-<a class="logo" href="/">VERT <span>LAB</span></a>
-<div class="nav-links"><a href="/test">Free taster</a><a href="/build">Custom build</a><a class="btn btn-quiet" href="/test">Get your free taster</a></div>
-</nav></header>
-<main><section><div class="wrap" style="max-width:720px">
-<div class="page-head"><p class="eyebrow">Free · 60 seconds</p>
-<h1>Find your limiter.</h1>
-<p class="muted">6 questions. Free taster by email.</p></div>
-<div class="progress" aria-hidden="true"><i id="bar"></i></div>
-<p class="small muted progress-label"><span id="stepLabel">Question 1 of 6</span><span>Free · No payment</span></p>
+<body class="funnel-page funnel-v3">
+<div class="fv3-atmo" aria-hidden="true"><div class="aurora"><i></i><i></i><i></i></div><div class="fv3-court"></div><div class="fv3-grain"></div><div class="fv3-vignette"></div></div>
+<header class="fv3-top">
+  <button type="button" class="fv3-back" id="funnelBack" aria-label="Back" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <a class="fv3-wordmark" href="/">VERT <span>LAB</span></a>
+  <span class="fv3-step" id="stepLabel">Free test</span>
+  <div class="fv3-progress" aria-hidden="true"><i id="bar"></i></div>
+</header>
+<main class="fv3-main">
+  <div class="fv3-stage">
+    <div id="quiz"></div>
 
-<div id="quiz" data-effect="Stepper AnimatedContent"></div>
+    <div id="gate" class="fv3-gate" hidden>
+      <p class="fv3-eyebrow">Result ready</p>
+      <h2>Where should<br>we send it?</h2>
+      <p class="fv3-sub">Your limiter, your numbers and Day 0 of the free fix — by email.</p>
+      <form id="gateForm" novalidate>
+        <div class="field"><label for="firstName">First name</label><input id="firstName" type="text" autocomplete="given-name" placeholder="Your name" required></div>
+        <div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+        <p class="hint" id="emailHint">Day 0 result + taster PDF. Never shared.</p></div>
+        <div class="field" id="parentField" hidden><label for="parentEmail">Parent / guardian email</label><input id="parentEmail" type="email" autocomplete="email" placeholder="parent@example.com">
+        <p class="hint">Under 18 — parent/guardian email, please.</p></div>
+        <div class="addon fv3-addon"><input type="checkbox" id="marketing"> <label for="marketing"><strong>Free 7-Day Limiter Fix</strong><small>One short session a day. Retest on day 7. Optional.</small></label></div>
+        <button class="btn fv3-cta" type="submit" id="showResultBtn">Show my limiter</button>
+        <p class="cta-next" style="text-align:center">Next: your result on screen, Day 0 by email</p>
+        <p class="fv3-legal">By continuing you agree to our <a href="/privacy">privacy notice</a>. Under 16s need parent/guardian consent.</p>
+        <p class="small muted" id="gateNote"></p>
+      </form>
+    </div>
 
-<div id="gate" hidden>
-<h2>Where to?</h2>
-<form id="gateForm" novalidate>
-<div class="field"><label for="firstName">First name</label><input id="firstName" type="text" autocomplete="given-name" required></div>
-<div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="email" required>
-<p class="hint" id="emailHint">Result + taster PDF. Never shared.</p></div>
-<div class="field" id="parentField" hidden><label for="parentEmail">Parent / guardian email</label><input id="parentEmail" type="email" autocomplete="email">
-<p class="hint">Under 18 — parent/guardian email, please.</p></div>
-<label class="addon" style="margin-bottom:16px"><input type="checkbox" id="marketing"> <span>Training tips by email (optional).</span></label>
-<p class="small muted">By continuing you agree to our <a href="/privacy">privacy notice</a>. Under 16s need parent/guardian consent.</p>
-<button class="btn block" type="submit" id="showResultBtn">Show my limiter</button>
-<p class="small muted" id="gateNote"></p>
-</form>
-</div>
+    <div id="result" hidden></div>
 
-<div id="result" hidden data-effect="BlurText AnimatedContent"></div>
+    <noscript><div class="notice"><strong>The interactive test needs JavaScript.</strong> You can still read what the test does below, then enable JavaScript or email support@vertlab.co.uk to get started.</div></noscript>
+  </div>
 
-<noscript><div class="notice"><strong>The interactive test needs JavaScript.</strong> You can still read what the test does below, then enable JavaScript or email support@vertlab.co.uk to get started.</div></noscript>
-<section aria-label="About the vertical jump test" style="padding:32px 0 0">
-<h2>What’s limiting you?</h2>
-<p>Generic workouts guess. This test asks position, age, days, equipment, jump level and pain — then names your limiter.</p>
-<h3>The four limiters</h3>
-<p><strong>Strength.</strong> Not enough force yet. <a href="/blog/strength-vs-power-vs-mechanics">Strength vs power vs mechanics</a>.</p>
-<p><strong>Power.</strong> Strength that won’t turn into fast jumps. <a href="/plyometric-training-for-basketball">Plyometrics guide</a>.</p>
-<p><strong>Mechanics.</strong> Take-off and arm swing costing height. <a href="/how-to-jump-higher-basketball">Jump higher for basketball</a>.</p>
-<p><strong>Recovery.</strong> Pain first, always. <a href="/vertical-jump-with-knee-pain">Jumping with knee pain</a>.</p>
-<p>Result on screen. Taster by email. Full build: <a href="/build">£17 founding</a>, then £27, 14-day fit guarantee. Start with <a href="/how-to-jump-higher">how to jump higher</a>.</p>
-<h2>Questions</h2>
-<details><summary>What does the test tell me?</summary><p>Your most likely limiter: strength, power, mechanics or recovery.</p></details>
-<details><summary>Is it free?</summary><p>Yes — test and taster, no payment. Build is £17 founding (first 20), then £27.</p></details>
-<details><summary>How long?</summary><p>About 60 seconds. 6 questions.</p></details>
-<details><summary>What if jumping hurts?</summary><p>Pain routes you to recovery. Not a diagnosis — persistent pain needs a physio.</p></details>
-<p class="small muted">Training information only, not medical advice. Under 18s: involve a parent or guardian.</p>
-</section>
-
-</div></section></main>
-<footer class="site"><div class="wrap"><p class="small muted">© <span data-year>2026</span> VERT LAB · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/refund">Refunds</a> · Contact: support@vertlab.co.uk</p></div></footer>
-<script src="/main.js?v=20261221c" defer></script>
-<script src="/ui.js?v=20261221c" defer></script>
-<script src="/quiz.js?v=20261221c" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js" defer></script><script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/ScrollTrigger.min.js" defer></script><script src="https://unpkg.com/lenis@1.3.30/dist/lenis.min.js" defer></script><script src="/motion.js?v=20261221c" defer></script></body></html>
+  <section class="fv3-seo" aria-label="About the vertical jump test">
+    <h2>What’s limiting you?</h2>
+    <p>Position, age, days, equipment, jump level, pain — plus optional reach measurements. Out comes your limiter, your vertical, your gap to the rim.</p>
+    <h3>The four limiters</h3>
+    <p><strong>Strength.</strong> Not enough force yet. <a href="/blog/strength-vs-power-vs-mechanics">Strength vs power vs mechanics</a>.</p>
+    <p><strong>Power.</strong> Strength that won’t turn into fast jumps. <a href="/plyometric-training-for-basketball">Plyometrics guide</a>.</p>
+    <p><strong>Mechanics.</strong> Take-off and arm swing costing height. <a href="/how-to-jump-higher-basketball">Jump higher for basketball</a>.</p>
+    <p><strong>Recovery.</strong> Pain first, always. <a href="/vertical-jump-with-knee-pain">Jumping with knee pain</a>.</p>
+    <p>Result on screen. Free 7-Day Limiter Fix by email. Parents: see the <a href="/parents">parent page</a>. Full build: <a href="/build">£17 founding</a>, then £27, 14-day fit guarantee. Start with <a href="/how-to-jump-higher">how to jump higher</a>.</p>
+    <h2>Questions</h2>
+    <details><summary>What does the test tell me?</summary><p>Your most likely limiter: strength, power, mechanics or recovery.</p></details>
+    <details><summary>Is it free?</summary><p>Yes — test, taster and 7-Day Limiter Fix, no payment. Build is £17 founding (first 20), then £27.</p></details>
+    <details><summary>How long?</summary><p>About 60 seconds. 6 questions plus optional measurements.</p></details>
+    <details><summary>What if jumping hurts?</summary><p>Pain routes you to recovery. Not a diagnosis — persistent pain needs a physio.</p></details>
+    <p class="small muted">Training information only, not medical advice. Under 18s: involve a parent or guardian.</p>
+  </section>
+</main>
+<footer class="fv3-foot"><p>© <span data-year>2026</span> VERT LAB · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/refund">Refunds</a> · support@vertlab.co.uk</p></footer>
+<script src="/main.js?v=20261222a" defer></script>
+<script src="/ui.js?v=20261222a" defer></script>
+<script src="/quiz.js?v=20261222a" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js" defer></script><script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/ScrollTrigger.min.js" defer></script><script src="https://unpkg.com/lenis@1.3.30/dist/lenis.min.js" defer></script><script src="/motion.js?v=20261222a" defer></script></body></html>
