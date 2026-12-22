@@ -145,7 +145,8 @@
       '<h1 class="fv3-anim">Find what’s<br>limiting<br>your jump.</h1>' +
       introVisual() +
       '<p class="fv3-sub fv3-anim">Six questions. Your real numbers. One limiter — and a free 7-day fix for it.</p>' +
-      '<button type="button" class="btn fv3-cta fv3-anim" id="startBtn">Start — 6 questions, 60 seconds</button>' +
+      '<div class="fv3-limiters fv3-anim" aria-hidden="true"><span>Strength</span><span>Power</span><span>Mechanics</span><span>Recovery</span></div>' +
+      '<button type="button" class="btn fv3-cta fv3-anim" id="startBtn">Start free test</button>' +
       '<p class="fv3-trust fv3-anim">No payment · No gym needed · Ages 13+</p>' +
       '</div>';
     animateStage();
