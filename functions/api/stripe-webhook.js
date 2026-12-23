@@ -6,6 +6,7 @@
 // never thrown (Stripe would otherwise retry forever).
 import { generateProgramme, encodeInputs, foundingBonusHtml } from '../lib/programme.js';
 import { sendEmail } from '../lib/email.js';
+import { programmePdfBase64 } from '../lib/pdf.js';
 import { getLead, saveLead, newToken, scheduleMessages, buyerMessages, abandonedCheckoutMessages, cancelLeadSchedule } from '../lib/flows.js';
 
 async function verifyStripeSignature(rawBody, signatureHeader, secret) {
@@ -74,6 +75,10 @@ export async function onRequestPost(context) {
       limiter: md.limiter || null, jumpLevel: md.jump_level, goals: md.goals || '',
       addStrength: md.add_strength === '1', addNutrition: md.add_nutrition === '1',
       pain: md.pain || 'No',
+      heightCm: md.height_cm, standingReachCm: md.standing_reach_cm, jumpReachCm: md.jump_reach_cm,
+      jumpStyle: md.jump_style, approachGain: md.approach_gain, trainingHistory: md.training_history,
+      strengthMarker: md.strength_marker, ankleMobility: md.ankle_mobility, landing: md.landing,
+      schedule: md.schedule, goal: md.goal,
       // Cover date is the purchase date, not the day the link is opened.
       date: full.created ? new Date(full.created * 1000).toISOString().slice(0, 10) : undefined,
     };
@@ -86,6 +91,7 @@ export async function onRequestPost(context) {
       subject: 'Your VERT LAB 6-week custom build is here',
       html: `<p>Hi ${escapeHtml(inputs.name)},</p><p>Thanks for joining VERT LAB — your 6-week programme is below. Email cannot be interactive, so to use the interactive version with a session log you can fill in, view it here: <a href="${link}">View your interactive programme and log it here</a></p>${programme.html}${founding ? foundingBonusHtml(inputs.name) : ''}<p><strong>14-day fit guarantee:</strong> if the plan doesn't fit you, reply within 14 days and we'll rebuild it or refund you.</p><p>Train well, land soft.<br>VERT LAB — Build your bounce.</p>`,
       text: `Hi ${inputs.name},\n\nThanks for joining VERT LAB. View / print your programme: ${link}\n\n${programme.text}`,
+      attachments: [{ filename: 'VERT-LAB-Programme-' + inputs.name.replace(/[^a-z0-9]+/gi, '-') + '.pdf', content: programmePdfBase64(programme) }],
     });
     // Day 2 "did it arrive?" follow-up, scheduled via Resend scheduled_at
     // (2 days after payment). If Resend rejects the scheduled send, the

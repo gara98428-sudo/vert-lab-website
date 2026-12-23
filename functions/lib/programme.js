@@ -29,6 +29,8 @@ export function formatDate(iso) {
   return parseInt(m[3], 10) + ' ' + MONTHS[parseInt(m[2], 10) - 1] + ' ' + m[1];
 }
 
+function numOrNull(v, lo, hi) { const n = parseFloat(v); return Number.isFinite(n) && n >= lo && n <= hi ? Math.round(n) : null; }
+function str(v) { return String(v || '').slice(0, 60); }
 export function normaliseInputs(raw) {
   const r = raw && typeof raw === 'object' ? raw : {};
   const days = Math.min(5, Math.max(2, parseInt(r.days, 10) || 3));
@@ -47,6 +49,10 @@ export function normaliseInputs(raw) {
     addStrength: r.addStrength === true || r.addStrength === 'true',
     addNutrition: r.addNutrition === true || r.addNutrition === 'true',
     pain: PAINS.includes(r.pain) ? r.pain : 'No',
+    heightCm: numOrNull(r.heightCm, 120, 235), standingReachCm: numOrNull(r.standingReachCm, 150, 300),
+    jumpReachCm: numOrNull(r.jumpReachCm, 150, 360), jumpStyle: str(r.jumpStyle), approachGain: str(r.approachGain),
+    trainingHistory: str(r.trainingHistory), strengthMarker: str(r.strengthMarker),
+    ankleMobility: str(r.ankleMobility), landing: str(r.landing), schedule: str(r.schedule), goal: str(r.goal),
     date,
   };
 }
@@ -65,6 +71,22 @@ function ex(name, sets, reps, rest, cue, changed) {
 // Every entry is generated from the buyer's own answers. Never invent a
 // pain or injury the user did not report.
 function buildChanges(inp) {
+  const personal = [];
+  const addP = (title, detail) => personal.push({ title, detail });
+  if (inp.standingReachCm && inp.jumpReachCm && inp.jumpReachCm > inp.standingReachCm) {
+    const vert = inp.jumpReachCm - inp.standingReachCm, gap = 305 - inp.jumpReachCm;
+    addP('Your numbers', 'Standing reach ' + inp.standingReachCm + 'cm, jump reach ' + inp.jumpReachCm + 'cm = ' + vert + 'cm vertical. ' + (gap > 0 ? gap + 'cm short of the rim (305cm). Week 6 retest: same wall, same method, beat ' + inp.jumpReachCm + 'cm.' : 'You are at or above rim height — week 6 retest is about repeatability under fatigue.'));
+  }
+  if (inp.position === 'Guard') addP('Built for a guard', 'First-step and one-foot take-off work in every jump session; landing volume kept lower so legs stay fresh for games.');
+  if (inp.position === 'Centre') addP('Built for a centre', 'Two-foot power and landing load prioritised; extra calf/ankle stiffness work for repeated second jumps.');
+  if (inp.position === 'Wing' || inp.position === 'Forward') addP('Built for a ' + inp.position.toLowerCase(), 'Approach-jump mechanics plus two-foot finishing power, matched to how wings/forwards actually leave the floor.');
+  if (inp.approachGain === 'Same or lower') addP('Approach jump flagged', 'Your running jump adds nothing over standing — that is free height. Approach rhythm work is in weeks 1-3 before load goes up.');
+  if (inp.ankleMobility === 'Under 5cm') addP('Ankle mobility flagged', 'Under 5cm knee-to-wall limits your dip. Daily ankle rocks added; heel lift allowed on split squats until it improves.');
+  if (inp.landing === 'Knees cave in' || inp.landing === 'I stumble') addP('Landing control first', 'You reported ' + inp.landing.toLowerCase() + ' landings, so landing holds come before reactive jumps every session.');
+  if (inp.strengthMarker) addP('Loads set from your marker', 'Split squat marker: ' + inp.strengthMarker + ' reps. ' + (inp.strengthMarker === 'Under 8' ? 'Starting bodyweight, tempo first.' : inp.strengthMarker === '25+ easy' ? 'You start loaded — bodyweight would undertrain you.' : 'Light load from week 2 if reps stay clean.'));
+  if (inp.schedule === '4+ sessions') addP('Fitted around your schedule', '4+ team sessions/games a week: jump contacts capped and heavy work kept away from game day. Tell us your game day and we will pin the days.');
+  if (inp.goal) addP('Goal: ' + inp.goal, 'Session finishers point at this goal; week 6 retest measures it directly.');
+
   const limiter = inp.limiter || 'Power';
   const out = [];
   const add = function (title, detail) {
@@ -119,7 +141,7 @@ function buildChanges(inp) {
       detail: 'No pain was reported, so nothing was swapped out — the programme is built around your days, equipment and limiter as you entered them.',
     });
   }
-  return out;
+  return [...personal, ...out];
 }
 
 // ---- Stop rules (tailored to reported pain, plus generic rules) ----
@@ -274,6 +296,9 @@ export function generateProgramme(rawInputs) {
       else if (kind === 'C') {
         title = limiter === 'Mechanics' ? 'Approach and Take-off' : SESSION_TITLES.C;
         blocks = [...jumpBlock(inp, w, isDeload, isPeak), ex('Landing holds', 3, '3', '60 sec', 'Land soft, hold 2 seconds, knees over toes.')];
+        if (inp.position === 'Guard') blocks.push(jumpEx('One-foot approach jumps (guard finisher)', 3, 2, '90 sec', 'H', 'Full-speed approach, one-foot take-off, reach as high as you can.', true));
+        if (inp.position === 'Centre') blocks.push(jumpEx('Second-jump rebounds (centre finisher)', 3, 3, '90 sec', 'H', 'Jump, land, jump again immediately — own the second jump.', true));
+        if (inp.goal === 'Dunk') blocks.push(jumpEx('Rim touches (dunk goal)', 2, 3, '90 sec', 'H', 'Approach and touch as high on the rim/backboard as you can.', true));
       } else if (kind === 'D') { title = inp.addStrength ? 'Strength add-on' : 'Strength (lighter)'; blocks = strengthBlock(inp, w, isDeload, isPeak); }
       else {
         title = SESSION_TITLES.E;
@@ -320,6 +345,7 @@ export function generateProgramme(rawInputs) {
 <p class="prog-meta">${inp.days} sessions a week | 30-50 min | Built from your answers | ${escapeHtml(formatDate(inp.date))}</p>
 <p class="prog-meta2">${escapeHtml(inp.position)} · Age ${escapeHtml(inp.ageBand)} · Equipment: ${escapeHtml(inp.equipment)} · Limiter: ${limiter}${inp.pain !== 'No' ? ' · Pain: ' + escapeHtml(inp.pain) : ''}</p>
 ${inp.goals ? `<p class="prog-meta2">Your goal: ${escapeHtml(inp.goals)}</p>` : ''}
+${inp.standingReachCm && inp.jumpReachCm && inp.jumpReachCm > inp.standingReachCm ? `<div class="prog-nums"><div><b data-count="${inp.jumpReachCm - inp.standingReachCm}">0</b><span>cm vertical</span></div><div><b data-count="${inp.jumpReachCm}">0</b><span>cm jump reach</span></div><div><b data-count="${Math.max(0, 305 - inp.jumpReachCm)}">0</b><span>cm to rim</span></div></div>` : ''}
 <p class="prog-disclaimer">Training information only, not medical advice. Individual results vary and are not guaranteed.</p>
 <p class="prog-footer">VERT LAB | BUILT TO ELEVATE.</p>
 </div>

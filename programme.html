@@ -17,7 +17,7 @@
 <meta name="twitter:image" content="https://vertlab.co.uk/og-image.png">
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta name="theme-color" content="#050705">
-<link rel="stylesheet" href="/styles.css?v=20261221d">
+<link rel="stylesheet" href="/styles.css?v=20261223a">
 </head>
 <body>
 <header class="site"><nav class="nav"><a class="logo" href="/">VERT <span>LAB</span></a></nav></header>
@@ -31,7 +31,7 @@
 <div id="content"><p>Loading your programme…</p></div>
 <div class="no-print" style="margin-top:16px"><button class="btn" type="button" onclick="window.print()">Print / Save as PDF</button></div>
 </div></section></main>
-<script src="/programme-log.js?v=20261221d" defer></script>
+<script src="/programme-log.js?v=20261223a" defer></script>
 <script>
 (function () {
   var data = new URLSearchParams(location.search).get('data');
@@ -43,6 +43,7 @@
       if (res.ok) {
         el.innerHTML = res.t;
         if (window.VERTLAB_LOG) window.VERTLAB_LOG.init(data);
+        document.querySelectorAll('[data-count]').forEach(function (n) { var end = +n.dataset.count, t0 = performance.now(); (function tick(t) { var p = Math.min(1, (t - t0) / 1100); n.textContent = Math.round(end * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(tick); })(t0); });
       } else el.innerHTML = '<h1>Programme not found</h1><p>This programme link could not be read. Please use the link in your email, or contact support@vertlab.co.uk.</p>';
     })
     .catch(function () { el.innerHTML = '<h1>Could not load programme</h1><p>Please check your connection and try again, or use the copy emailed to you.</p>'; });
@@ -51,5 +52,5 @@
   });
 })();
 </script>
-<script src="/ui.js?v=20261221d" defer></script>
+<script src="/ui.js?v=20261223a" defer></script>
 </body></html>

@@ -45,6 +45,22 @@
     { key: 'jumpLevel', q: 'How high can<br>you jump now?', hint: 'Best guess is fine. You can measure next.', options: [
       { v: 'Can touch the rim', icon: 'rim' }, { v: 'Almost touch the rim', icon: 'target' },
       { v: 'Can touch the wall', icon: 'wall' }, { v: 'Never tested', icon: 'help' } ] },
+    { key: 'jumpStyle', q: 'How do you<br>jump best?', hint: 'Your natural take-off.', options: [
+      { v: 'One foot' }, { v: 'Two feet' }, { v: 'Both the same' }, { v: 'Not sure' } ] },
+    { key: 'approachGain', q: 'Running jump vs<br>standing jump?', hint: 'Approach should add height. Does yours?', options: [
+      { v: 'Much higher running' }, { v: 'A bit higher' }, { v: 'Same or lower' }, { v: 'Never compared' } ] },
+    { key: 'trainingHistory', q: 'Strength training<br>so far?', hint: 'Be honest. It sets your starting load.', options: [
+      { v: 'Never lifted' }, { v: 'Bodyweight only' }, { v: 'Lifting under a year' }, { v: 'Lifting 1+ years' } ] },
+    { key: 'strengthMarker', q: 'Split squats:<br>reps each leg?', hint: 'Bodyweight, full depth, no stopping.', options: [
+      { v: 'Under 8' }, { v: '8-15' }, { v: '16-25' }, { v: '25+ easy' } ] },
+    { key: 'ankleMobility', q: 'Knee-to-wall:<br>how far?', hint: 'Foot flat, knee touches wall. Measure toe to wall.', options: [
+      { v: 'Under 5cm' }, { v: '5-10cm' }, { v: 'Over 10cm' }, { v: 'Never tested' } ] },
+    { key: 'landing', q: 'Your landings<br>sound like?', hint: 'Quiet landings = control.', options: [
+      { v: 'Quiet and balanced' }, { v: 'Loud' }, { v: 'Knees cave in' }, { v: 'I stumble' } ] },
+    { key: 'schedule', q: 'Team training<br>+ games weekly?', hint: 'Jump work must fit around these.', options: [
+      { v: '0-1 sessions' }, { v: '2-3 sessions' }, { v: '4+ sessions' } ] },
+    { key: 'goal', q: 'The goal?', hint: 'What we are building towards.', options: [
+      { v: 'Touch the rim' }, { v: 'Dunk' }, { v: 'Block and rebound' }, { v: 'Explosive first step' } ] },
     { key: 'pain', q: 'Any pain when<br>you jump or land?', hint: 'Pain changes the plan. Be honest here.', options: [
       { v: 'No', icon: 'check', sub: 'Pain-free' }, { v: 'Knees', icon: 'knee' },
       { v: 'Ankles', icon: 'ankle' }, { v: 'Back', icon: 'back' }, { v: 'Other', icon: 'dot' } ] }
@@ -110,12 +126,23 @@
   function scrollTop() { window.scrollTo({ top: 0, behavior: 'auto' }); }
 
   function score(a) {
-    // Draft scoring [TO CONFIRM]. Pain always routes to Recovery.
+    // Weighted scoring v2: every answer votes, pain still routes first.
     if (a.pain && a.pain !== 'No') return 'Recovery';
-    var days = parseInt(a.days || '3', 10);
-    if (a.equipment === 'None' && days <= 3) return 'Strength';
-    if (a.jumpLevel === 'Almost touch the rim' || a.jumpLevel === 'Can touch the wall') return 'Mechanics';
-    return 'Power';
+    var s = { Strength: 0, Power: 0, Mechanics: 0 };
+    if (a.trainingHistory === 'Never lifted') s.Strength += 3;
+    if (a.trainingHistory === 'Bodyweight only') s.Strength += 2;
+    if (a.strengthMarker === 'Under 8') s.Strength += 3;
+    if (a.strengthMarker === '8-15') s.Strength += 1;
+    if (a.strengthMarker === '25+ easy') s.Power += 2;
+    if (a.equipment === 'None') s.Strength += 1;
+    if (a.approachGain === 'Same or lower') s.Mechanics += 3;
+    if (a.approachGain === 'A bit higher') s.Mechanics += 1;
+    if (a.ankleMobility === 'Under 5cm') s.Mechanics += 2;
+    if (a.landing === 'Knees cave in' || a.landing === 'I stumble') s.Mechanics += 2;
+    if (a.landing === 'Loud') s.Power += 1;
+    if (a.jumpLevel === 'Can touch the rim') s.Power += 2;
+    if (a.trainingHistory === 'Lifting 1+ years') s.Power += 2;
+    return Object.keys(s).sort(function (x, y) { return s[y] - s[x]; })[0];
   }
 
   function introVisual() {
@@ -144,7 +171,7 @@
       '<p class="fv3-eyebrow fv3-anim">Free · 60 seconds</p>' +
       '<h1 class="fv3-anim">Find what’s<br>limiting<br>your jump.</h1>' +
       introVisual() +
-      '<p class="fv3-sub fv3-anim">Six questions. Your real numbers. One limiter — and a free 7-day fix for it.</p>' +
+      '<p class="fv3-sub fv3-anim">Fourteen quick taps. Your real numbers. One limiter — and a free 7-day fix for it.</p>' +
       '<div class="fv3-limiters fv3-anim" aria-hidden="true"><span>Strength</span><span>Power</span><span>Mechanics</span><span>Recovery</span></div>' +
       '<button type="button" class="btn fv3-cta fv3-anim" id="startBtn">Start free test</button>' +
       '<p class="fv3-trust fv3-anim">No payment · No gym needed · Ages 13+</p>' +

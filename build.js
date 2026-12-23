@@ -171,10 +171,15 @@
       days: parseInt($('days').value, 10), equipment: $('equipment').value,
       jumpLevel: $('jumpLevel').value, limiter: $('limiter').value || null,
       pain: $('pain').value,
-      goals: $('goals').value.trim(), addStrength: $('addStrength').checked,
+      goals: $('goals').value.trim(),
+      heightCm: quiz.heightCm || '', standingReachCm: quiz.standingReachCm || '', jumpReachCm: quiz.jumpReachCm || '',
+      jumpStyle: quiz.jumpStyle || '', approachGain: quiz.approachGain || '', trainingHistory: quiz.trainingHistory || '',
+      strengthMarker: quiz.strengthMarker || '', ankleMobility: quiz.ankleMobility || '', landing: quiz.landing || '',
+      schedule: quiz.schedule || '', goal: quiz.goal || '',
+      addStrength: $('addStrength').checked,
       addNutrition: $('addNutrition').checked, utm: VERTLAB.utm(), leadEmail: quiz.email || ''
     };
-    VERTLAB.saveQuiz({ position: payload.position, ageBand: payload.ageBand, days: String(payload.days), equipment: payload.equipment, jumpLevel: payload.jumpLevel, pain: payload.pain });
+    VERTLAB.saveQuiz(Object.assign({}, quiz, { position: payload.position, ageBand: payload.ageBand, days: String(payload.days), equipment: payload.equipment, jumpLevel: payload.jumpLevel, pain: payload.pain }));
     saveDraft();
     var done = UI.buttonProgress ? UI.buttonProgress($('payBtn'), 'Starting secure checkout…') : null;
     if (!done) { $('payBtn').disabled = true; $('payBtn').textContent = 'Starting secure checkout…'; }
