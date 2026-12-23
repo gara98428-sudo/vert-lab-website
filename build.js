@@ -171,7 +171,7 @@
       days: parseInt($('days').value, 10), equipment: $('equipment').value,
       jumpLevel: $('jumpLevel').value, limiter: $('limiter').value || null,
       pain: $('pain').value,
-      goals: $('goals').value.trim(),
+      goals: $('goals').value.trim(), promo: $('promo').value.trim(),
       heightCm: quiz.heightCm || '', standingReachCm: quiz.standingReachCm || '', jumpReachCm: quiz.jumpReachCm || '',
       jumpStyle: quiz.jumpStyle || '', approachGain: quiz.approachGain || '', trainingHistory: quiz.trainingHistory || '',
       strengthMarker: quiz.strengthMarker || '', ankleMobility: quiz.ankleMobility || '', landing: quiz.landing || '',
