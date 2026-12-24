@@ -32,8 +32,7 @@ export async function onRequestPost(context) {
   if (!offer.ok) {
     return Response.json({ ok: false, error: 'Checkout could not verify the founding price. Please try again.' }, { status: 502 });
   }
-  const promo = String(body.promo || '').trim().toUpperCase();
-  const total = promo === 'GOAT' ? 30 : offer.basePence + (inp.addStrength ? STRENGTH_PENCE : 0) + (inp.addNutrition ? NUTRITION_PENCE : 0);
+  const total = offer.basePence + (inp.addStrength ? STRENGTH_PENCE : 0) + (inp.addNutrition ? NUTRITION_PENCE : 0);
   const siteUrl = (env.SITE_URL || 'https://vertlab.co.uk').replace(/\/$/, '');
   // Country of the buyer, from Cloudflare, for the admin dashboard
   // ("where from"). Stored in metadata so the webhook/admin can read it.
@@ -51,7 +50,6 @@ export async function onRequestPost(context) {
     landing: inp.landing, schedule: inp.schedule, goal: inp.goal,
     goals: inp.goals.slice(0, 400),
     add_strength: inp.addStrength ? '1' : '0', add_nutrition: inp.addNutrition ? '1' : '0',
-    promo_code: promo === 'GOAT' ? 'GOAT' : '',
     offer: offer.founding ? 'founding17' : 'standard27',
     founding_remaining_before: String(offer.remaining),
     lead_email: String(body.leadEmail || '').slice(0, 120),

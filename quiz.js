@@ -386,7 +386,7 @@
       encodeURIComponent('VERT LAB parent page — my limiter is ' + result + '. Safety, structure, price and guarantee: ' + parentUrl(result)) + '">WhatsApp it</a></div></section>' +
       '<section class="fv3-price"><p class="fv3-eyebrow">Your other 5 weeks are ready</p>' +
       '<p class="fv3-price-num" data-offer-price>£17</p>' +
-      '<p class="fv3-price-line" data-offer-line>Founding athlete price for the first 20 paid buyers, then £27.</p>' +
+      '<p class="fv3-price-line" data-offer-line>Founding athlete price £17.</p>' +
       '<p><strong>14-day fit guarantee:</strong> if the plan doesn’t fit you, we rebuild it or refund you.</p>' +
       '<a class="btn fv3-cta" href="/build.html" data-offer-cta>Build my custom plan — £17</a></section>' +
       '</div>' +
