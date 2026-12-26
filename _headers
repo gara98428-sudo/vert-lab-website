@@ -1,3 +1,13 @@
+# Security headers on every route. frame-ancestors only: a full CSP would
+# need Stripe/GSAP/BabyLoveGrowth allowances tested page by page first.
+/*
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Content-Security-Policy: frame-ancestors 'self'
+  X-Frame-Options: SAMEORIGIN
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
 # Utility pages: X-Robots-Tag matches the HTML meta robots exactly
 # (noindex, nofollow) so header and meta never conflict.
 /admin

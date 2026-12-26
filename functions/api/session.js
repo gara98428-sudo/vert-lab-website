@@ -28,7 +28,7 @@ export async function onRequestGet(context) {
       date: s.created ? new Date(s.created * 1000).toISOString().slice(0, 10) : undefined,
     };
     const name = (s.customer_details && s.customer_details.name) || md.name || '';
-    return Response.json({ ok: true, paid: true, name, programmeData: encodeInputs(inputs) });
+    return Response.json({ ok: true, paid: true, name, programmeData: encodeInputs(inputs), amountTotal: s.amount_total || null, currency: (s.currency || 'gbp').toUpperCase() });
   } catch (e) {
     console.log('Session check error', String(e).slice(0, 200));
     return Response.json({ ok: false, paid: false }, { status: 502 });

@@ -8,7 +8,7 @@ const STATIC_URLS = [
   '/vertical-jump-for-teens', '/vertical-jump-no-equipment',
   '/how-to-dunk-basketball', '/vertical-jump-by-position',
   '/how-long-to-improve-vertical-jump', '/what-is-a-good-vertical-jump',
-  '/plyometric-training-for-basketball', '/blog', '/team', '/results',
+  '/plyometric-training-for-basketball', '/blog', '/team', '/results', '/parents',
 ];
 export async function onRequestGet(context) {
   const apiArticles = await listArticles(context.env).catch(() => []);

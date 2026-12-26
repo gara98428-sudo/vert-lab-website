@@ -57,6 +57,9 @@ export async function onRequestPost(context) {
     utm_medium: String((body.utm && body.utm.utm_medium) || '').slice(0, 80),
     utm_campaign: String((body.utm && body.utm.utm_campaign) || '').slice(0, 80),
     utm_content: String((body.utm && body.utm.utm_content) || '').slice(0, 80),
+    fbclid: String((body.utm && body.utm.fbclid) || '').slice(0, 255),
+    ttclid: String((body.utm && body.utm.ttclid) || '').slice(0, 255),
+    gclid: String((body.utm && body.utm.gclid) || '').slice(0, 255),
   };
   if (country) metadata.country = country;
 

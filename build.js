@@ -11,6 +11,7 @@
   var filled = false;
   ['position', 'ageBand', 'days', 'equipment', 'jumpLevel', 'pain'].forEach(function (k) {
     var v = quiz[k] || params[k];
+    if (k === 'ageBand' && v === '16-18') v = '16-17'; // legacy band: treat as under 18
     if (v && $(k)) { $(k).value = v; filled = true; }
   });
   if (quiz.pain && quiz.pain !== 'No') { $('limiter').value = 'Recovery'; filled = true; }
@@ -75,6 +76,15 @@
   ['position', 'ageBand', 'days', 'equipment', 'jumpLevel', 'limiter', 'pain', 'addStrength', 'addNutrition']
     .forEach(function (id) { $(id).addEventListener('change', preview); });
   preview();
+
+  /* Under-18 parent/guardian confirmation (direct /build visits included). */
+  function parentGate() {
+    var under18 = $('ageBand').value === '13-15' || $('ageBand').value === '16-17';
+    $('parentConfirm').hidden = !under18;
+    return under18;
+  }
+  $('ageBand').addEventListener('change', parentGate);
+  parentGate();
 
   var lastTotalText = '';
   var lastPence = null;
@@ -166,6 +176,13 @@
       return;
     }
     if (!name) { $('payNote').textContent = 'Please add your first name.'; $('name').focus(); return; }
+    if (!$('ageBand').value) { $('payNote').textContent = 'Please select your age band.'; $('ageBand').focus(); $('ageBand').scrollIntoView({ behavior: UI.reducedMotion ? 'auto' : 'smooth', block: 'center' }); return; }
+    if (parentGate() && !$('parentConfirmBox').checked) {
+      $('payNote').textContent = 'Under 18: please tick that a parent/guardian is involved in this purchase.';
+      $('parentConfirmBox').focus();
+      $('parentConfirm').scrollIntoView({ behavior: UI.reducedMotion ? 'auto' : 'smooth', block: 'center' });
+      return;
+    }
     var payload = {
       name: name, position: $('position').value, ageBand: $('ageBand').value,
       days: parseInt($('days').value, 10), equipment: $('equipment').value,
@@ -186,7 +203,7 @@
     var stickyBtn = $('stickyPayBtn');
     if (stickyBtn) stickyBtn.disabled = true;
     $('payNote').textContent = '';
-    if (window.VERTLAB) VERTLAB.track('checkout_start'); fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
+    if (window.VERTLAB) VERTLAB.track('checkout_start', { value_pence: VERTLAB.totalPence($('addStrength').checked, $('addNutrition').checked), currency: 'GBP' }); fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
       .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
       .then(function (res) {
         if (res.ok && res.j.url) {

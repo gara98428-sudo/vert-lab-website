@@ -1,5 +1,8 @@
 // VERT LAB email flows. Marketing sequence emails only schedule when the
-// lead ticked marketing consent. Transactional delivery emails are separate.
+// lead ticked marketing consent. The 7-Day Limiter Fix is the free product
+// the test promises, so it schedules for everyone who asked for it by
+// completing the test (fixRequested); unsubscribe still stops everything.
+// Transactional delivery emails are separate.
 // Scheduled IDs are stored in KV so purchase/unsubscribe can cancel them.
 import { sendEmail, cancelScheduledEmail } from './email.js';
 import { getOffer } from './offer.js';
@@ -141,8 +144,10 @@ export function buyerMessages(env, lead, programmeUrl) {
     { delayHours: 24 * 28, kind: 'buyer_review_referral', message: wrap(env, lead, 'Retest time. Real numbers only.', ['Hi ' + name + ',', 'Retest the same way you started. Same surface, same shoes, same warm-up.', 'Reply with your before/after and one honest sentence we can quote with your permission. Know a teammate copying generic workouts? Send them the free taster.'], 'Send a teammate the free taster', (env.SITE_URL || 'https://vertlab.co.uk').replace(/\/$/, '') + '/test.html?utm_source=referral&utm_medium=email&utm_campaign=buyer_referral') },
   ];
 }
-export async function scheduleMessages(env, lead, items) {
-  if (!lead || lead.marketing !== true || lead.status === 'unsubscribed') return [];
+export async function scheduleMessages(env, lead, items, opts) {
+  if (!lead || lead.status === 'unsubscribed') return [];
+  const allowed = lead.marketing === true || (opts && opts.allowRequestedFix && lead.fixRequested === true);
+  if (!allowed) return [];
   const scheduled = [];
   for (const item of items) {
     const at = new Date(Date.now() + item.delayHours * 60 * 60 * 1000).toISOString();

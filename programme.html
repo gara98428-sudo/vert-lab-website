@@ -17,7 +17,7 @@
 <meta name="twitter:image" content="https://vertlab.co.uk/og-image.png">
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta name="theme-color" content="#050705">
-<link rel="stylesheet" href="/styles.css?v=20261223a">
+<link rel="stylesheet" href="/styles.css?v=20261226a">
 </head>
 <body>
 <header class="site"><nav class="nav"><a class="logo" href="/">VERT <span>LAB</span></a></nav></header>
@@ -36,7 +36,7 @@
 (function () {
   var data = new URLSearchParams(location.search).get('data');
   var el = document.getElementById('content');
-  if (!data) { el.innerHTML = '<h1>Programme not found</h1><p>This link needs the programme data. Use the link from your payment success page or your email.</p>'; return; }
+  if (!data) { el.innerHTML = '<h2>Programme not found</h2><p>This link needs the programme data. Use the link from your payment success page or your email.</p>'; return; }
   fetch('/api/programme?data=' + encodeURIComponent(data))
     .then(function (r) { return r.text().then(function (t) { return { ok: r.ok, t: t }; }); })
     .then(function (res) {
@@ -44,13 +44,13 @@
         el.innerHTML = res.t;
         if (window.VERTLAB_LOG) window.VERTLAB_LOG.init(data);
         document.querySelectorAll('[data-count]').forEach(function (n) { var end = +n.dataset.count, t0 = performance.now(); (function tick(t) { var p = Math.min(1, (t - t0) / 1100); n.textContent = Math.round(end * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(tick); })(t0); });
-      } else el.innerHTML = '<h1>Programme not found</h1><p>This programme link could not be read. Please use the link in your email, or contact support@vertlab.co.uk.</p>';
+      } else el.innerHTML = '<h2>Programme not found</h2><p>This programme link could not be read. Please use the link in your email, or contact support@vertlab.co.uk.</p>';
     })
-    .catch(function () { el.innerHTML = '<h1>Could not load programme</h1><p>Please check your connection and try again, or use the copy emailed to you.</p>'; });
+    .catch(function () { el.innerHTML = '<h2>Could not load programme</h2><p>Please check your connection and try again, or use the copy emailed to you.</p>'; });
   document.getElementById('clearLogBtn').addEventListener('click', function () {
     if (window.VERTLAB_LOG && confirm('Clear all your session-log entries for this programme?')) window.VERTLAB_LOG.clear();
   });
 })();
 </script>
-<script src="/ui.js?v=20261223a" defer></script>
+<script src="/ui.js?v=20261226a" defer></script>
 </body></html>

@@ -1,0 +1,2 @@
+# Canonical host: www serves a duplicate of the site today (200).
+https://www.vertlab.co.uk/* https://vertlab.co.uk/:splat 301

@@ -13,7 +13,7 @@ export async function onRequestPost(context) {
   if (!firstName || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return Response.json({ ok: false, error: 'Add your name and a valid email.' }, { status: 400 });
   }
-  if ((ageBand === '13-15' || ageBand === '16-18') && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(parentEmail)) {
+  if ((ageBand === '13-15' || ageBand === '16-17' || ageBand === '16-18') && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(parentEmail)) {
     return Response.json({ ok: false, error: 'Under 18 beta athletes need a parent/guardian email.' }, { status: 400 });
   }
   if (body.betaTerms !== true) {

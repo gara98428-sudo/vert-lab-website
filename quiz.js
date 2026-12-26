@@ -34,7 +34,7 @@
       { v: 'Guard', icon: 'bolt' }, { v: 'Wing', icon: 'wing' }, { v: 'Forward', icon: 'shield' },
       { v: 'Centre', icon: 'tall' }, { v: 'No set position', icon: 'compass' } ] },
     { key: 'ageBand', q: 'How old<br>are you?', hint: 'Under-18s involve a parent or guardian.', options: [
-      { v: '13-15' }, { v: '16-18' }, { v: '19-25' }, { v: '26+' } ] },
+      { v: '13-15' }, { v: '16-17' }, { v: '18' }, { v: '19-25' }, { v: '26+' } ] },
     { key: 'days', q: 'How many days<br>can you train?', hint: 'Per week, honestly. Consistency beats volume.', options: [
       { v: '2', sub: 'days a week' }, { v: '3', sub: 'days a week' },
       { v: '4', sub: 'days a week' }, { v: '5', sub: 'days a week' } ] },
@@ -168,10 +168,10 @@
     setChrome(0.02, 'Free test', false);
     quizEl.innerHTML =
       '<div class="fv3-intro">' +
-      '<p class="fv3-eyebrow fv3-anim">Free · 60 seconds</p>' +
-      '<h1 class="fv3-anim">Find what’s<br>limiting<br>your jump.</h1>' +
+      '<p class="fv3-eyebrow fv3-anim">Free · about 90 seconds</p>' +
+      '<h2 class="fv3-anim fv3-intro-title">Find what’s<br>limiting<br>your jump.</h2>' +
       introVisual() +
-      '<p class="fv3-sub fv3-anim">Fourteen quick taps. Your real numbers. One limiter — and a free 7-day fix for it.</p>' +
+      '<p class="fv3-sub fv3-anim">Fourteen quick taps. Your real numbers. One limiter — and a free 7-Day Limiter Fix for it.</p>' +
       '<div class="fv3-limiters fv3-anim" aria-hidden="true"><span>Strength</span><span>Power</span><span>Mechanics</span><span>Recovery</span></div>' +
       '<button type="button" class="btn fv3-cta fv3-anim" id="startBtn">Start free test</button>' +
       '<p class="fv3-trust fv3-anim">No payment · No gym needed · Ages 13+</p>' +
@@ -318,7 +318,7 @@
     if (!reducedMotion && gate.animate) gate.animate(
       [{ opacity: 0, transform: 'translateY(26px)', filter: 'blur(6px)' }, { opacity: 1, transform: 'none', filter: 'blur(0)' }],
       { duration: 480, easing: 'cubic-bezier(.23,1,.32,1)', fill: 'backwards' });
-    var under18 = answers.ageBand === '13-15' || answers.ageBand === '16-18';
+    var under18 = answers.ageBand === '13-15' || answers.ageBand === '16-17' || answers.ageBand === '16-18';
     document.getElementById('parentField').hidden = !under18;
     scrollTop();
   }
@@ -378,7 +378,7 @@
       '<section class="fv3-card fv3-train"><p class="fv3-eyebrow">Train this first</p><h3>' + fix.title + '</h3><p>' + fix.detail + '</p>' +
       '<ul class="check">' + fix.starter.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ul></section>' +
       (result === 'Recovery' ? '<div class="notice warn"><strong>Important:</strong> This isn’t a diagnosis. If pain keeps coming back, see a qualified professional before jumping again.</div>' : '') +
-      '<section class="fv3-card"><h3>Day 0 is on its way</h3><p>Taster PDF attached, built for ' + esc(payload.firstName) + '. Ticked the 7-day box? One short session a day, retest on day 7.</p>' +
+      '<section class="fv3-card"><h3>Day 0 is on its way</h3><p>Day 0 session attached, built for ' + esc(payload.firstName) + '. Days 1–7 of your free fix land by email — one short session a day, retest on day 7.</p>' +
       '<p class="fv3-save-note" id="saveNote">Sending your taster to ' + (payload.parentEmail || payload.email) + '…</p></section>' +
       '<section class="fv3-card"><h3>Parent paying?</h3><p>Send them safety, structure, price and guarantee — plain English.</p>' +
       '<div class="share-row"><button type="button" class="btn secondary share-parent-btn">Send to a parent</button>' +
@@ -386,12 +386,12 @@
       encodeURIComponent('VERT LAB parent page — my limiter is ' + result + '. Safety, structure, price and guarantee: ' + parentUrl(result)) + '">WhatsApp it</a></div></section>' +
       '<section class="fv3-price"><p class="fv3-eyebrow">Your other 5 weeks are ready</p>' +
       '<p class="fv3-price-num" data-offer-price>£17</p>' +
-      '<p class="fv3-price-line" data-offer-line>Founding athlete price £17.</p>' +
+      '<p class="fv3-price-line" data-offer-line>£17 founding (standard £27) · one-off, no subscription</p>' +
       '<p><strong>14-day fit guarantee:</strong> if the plan doesn’t fit you, we rebuild it or refund you.</p>' +
-      '<a class="btn fv3-cta" href="/build.html" data-offer-cta>Build my custom plan — £17</a></section>' +
+      '<a class="btn fv3-cta" href="/build" data-offer-cta>Build my custom plan — £17</a></section>' +
       '</div>' +
       '<div class="fv3-stickybar"><button type="button" class="fv3-sticky-share share-parent-btn">Send to a parent</button>' +
-      '<a class="fv3-sticky-build" href="/build.html">Build mine · <span data-offer-price>£17</span></a></div>';
+      '<a class="fv3-sticky-build" href="/build">Build mine · <span data-offer-price>£17</span></a></div>';
     document.getElementById('gate').hidden = true;
     resultEl.hidden = false;
     document.body.classList.add('fv3-result-on');
@@ -401,6 +401,7 @@
       document.dispatchEvent(new CustomEvent('vertlab:offer', { detail: VERTLAB.offer() }));
       document.querySelectorAll('#result [data-offer-price]').forEach(function (el) { el.textContent = VERTLAB.fmt(VERTLAB.offer().basePence); });
       document.querySelectorAll('#result [data-offer-cta]').forEach(function (el) { el.textContent = 'Build mine — ' + VERTLAB.fmt(VERTLAB.offer().basePence); });
+      document.querySelectorAll('#result [data-offer-line]').forEach(function (el) { el.textContent = VERTLAB.offerLine(); });
     }
     resultEl.querySelectorAll('.share-parent-btn').forEach(function (btn) {
       btn.addEventListener('click', function () {
@@ -430,7 +431,7 @@
     var email = document.getElementById('email').value.trim();
     var parentEmail = document.getElementById('parentEmail').value.trim();
     var note = document.getElementById('gateNote');
-    var under18 = answers.ageBand === '13-15' || answers.ageBand === '16-18';
+    var under18 = answers.ageBand === '13-15' || answers.ageBand === '16-17' || answers.ageBand === '16-18';
     if (UI.validateField) {
       var okName = UI.validateField(document.getElementById('firstName'), { required: true, label: 'your first name' });
       var okEmail = UI.validateField(document.getElementById('email'), { required: true, email: true, label: 'your email' });
@@ -459,7 +460,8 @@
   render();
 })();
 
-// Abandoned questionnaire: only if email entered and marketing ticked.
+// Abandoned questionnaire: only if email entered and the optional
+// training-tips box ticked (that tick is the marketing consent).
 (function () {
   var emailEl = document.getElementById('email');
   var marketingEl = document.getElementById('marketing');
