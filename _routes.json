@@ -1,1 +1,1 @@
-{"exclude":[],"include":["/api/*","/blog","/blog/*","/sitemap.xml"],"version":1}
+{"exclude": [], "include": ["/api/*", "/blog", "/blog/*", "/sitemap.xml", "/og-image.png", "/apple-touch-icon.png"], "version": 1}
