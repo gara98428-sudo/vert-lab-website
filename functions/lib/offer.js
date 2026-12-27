@@ -29,7 +29,7 @@ export async function getOffer(env) {
   return {
     ok: true,
     founding: remaining > 0,
-    basePence: remaining > 0 ? FOUNDING_PENCE : STANDARD_PENCE,
+    basePence: remaining > 0 ? LAUNCH_PENCE : STANDARD_PENCE,
     standardPence: STANDARD_PENCE,
     cap: LAUNCH_CAP,
     sold,
