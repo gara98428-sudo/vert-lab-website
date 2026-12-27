@@ -149,6 +149,7 @@ th{background:var(--surface2)}
    The rest of the site stays dark; the programme itself is white paper. */
 .programme{background:#fff;color:#111;border-radius:14px;padding:28px 24px;font-size:1rem;line-height:1.55}
 .programme h1,.programme h2,.programme h3,.programme h4{color:#111}
+.programme p,.programme li{color:#222}
 .programme a{color:var(--accent-dark)}
 .prog-cover{text-align:center;border-bottom:3px solid var(--accent-dark);padding:8px 0 20px;margin-bottom:20px}
 .prog-brand{font-weight:900;letter-spacing:.1em;font-size:1.6rem;margin:0}
@@ -174,6 +175,47 @@ th{background:var(--surface2)}
 .programme td{border-color:#bbb}
 .programme tr.changed{background:#ecfccb}
 .prog-stop{background:#f7fee7;border:1px solid #84cc16;border-radius:10px;padding:12px 16px;margin:14px 0}
+body.programme-page header.site{position:static}
+/* Baseline vs retest */
+.prog-baseline{border:2px solid #65a30d;border-radius:14px;padding:18px;margin:18px 0;background:#f7fee7}
+.prog-baseline h3{margin:0 0 6px;color:#3f6212}
+.baseline-grid{display:grid;gap:10px;margin:12px 0}
+@media(min-width:640px){.baseline-grid{grid-template-columns:1fr 1fr}}
+.baseline-grid label{font-weight:600;font-size:.92rem;color:#222}
+.baseline-grid input{width:100%;padding:10px;border-radius:8px;border:1px solid #999;background:#fff!important;color:#111!important;font-size:1rem;margin-top:4px}
+.baseline-result{font-weight:800;color:#3f6212;margin:6px 0 0}
+/* Week tabs + rest timer (injected by programme-log.js) */
+.prog-tabs{display:flex;gap:8px;overflow-x:auto;padding:6px 2px 12px;-webkit-overflow-scrolling:touch}
+.prog-tabs button{flex:0 0 auto;border:1px solid var(--line-soft,#2a3a2a);background:rgba(255,255,255,.05);color:var(--text,#f5f7f2);border-radius:999px;padding:10px 16px;font:inherit;font-weight:750;cursor:pointer;min-height:44px}
+.prog-tabs button.on{background:var(--accent,#a3e635);color:#101604;border-color:transparent}
+.prog-timerbar{position:fixed;left:12px;right:12px;bottom:12px;z-index:60;display:flex;align-items:center;gap:8px;background:rgba(8,14,8,.96);border:1px solid #365314;border-radius:999px;padding:8px 10px;box-shadow:0 18px 50px rgba(0,0,0,.5)}
+.prog-timerbar .t-label{color:#d9f99d;font-weight:800;font-variant-numeric:tabular-nums;min-width:52px;text-align:center}
+.prog-timerbar button{flex:1;border:0;border-radius:999px;padding:11px 6px;font:inherit;font-weight:800;background:rgba(163,230,53,.16);color:#d9f99d;cursor:pointer;min-height:44px}
+.prog-timerbar button:active{background:#a3e635;color:#101604}
+.prog-nutrition .nut-check{width:24px;height:24px;accent-color:#65a30d}
+.prog-nutrition .nut-score{font-weight:800;color:#3f6212}
+@media print{.prog-tabs,.prog-timerbar{display:none!important}.prog-week{display:block!important}}
+.prog-name{overflow-wrap:anywhere}
+/* Programme on phones: session tables become stacked exercise cards —
+   a 5-column table blew out sideways and hid the coaching column. */
+@media(max-width:640px){
+  .programme{padding:22px 16px}
+  .prog-cover h1{font-size:1.45rem}
+  .prog-name{font-size:1.6rem}
+  .prog-session table,.prog-session tbody,.prog-session tr,.prog-session td{display:block;width:100%}
+  .prog-session table{margin:10px 0}
+  .prog-session tr:first-child{display:none}
+  .prog-session tr{border:1px solid #d4d4d4;border-radius:14px;padding:14px 16px;margin:0 0 12px;background:#fff}
+  .prog-session tr.changed{background:#ecfccb}
+  .prog-session td{border:0;padding:3px 0;color:#222}
+  .prog-session td:first-child{font-weight:800;font-size:1.05rem;color:#111;padding-bottom:6px}
+  .prog-session td:nth-child(2)::before{content:"Sets x reps: ";font-weight:700;color:#3f6212}
+  .prog-session td:nth-child(3)::before{content:"Rest: ";font-weight:700;color:#3f6212}
+  .prog-session td.contacts-none{display:none}
+  .prog-session td:nth-child(4)::before{content:"Contacts: ";font-weight:700;color:#3f6212}
+  .prog-session td:nth-child(5)::before{content:"Coaching focus: ";font-weight:700;color:#3f6212}
+  .prog-week>table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+}
 .prog-stop h4{margin:0 0 6px;color:var(--accent-dark)}
 .prog-stop p{margin:0}
 .session-log{border:1px solid #bbb;border-radius:10px;padding:14px 16px;margin:14px 0;background:#fafafa}
@@ -1131,6 +1173,7 @@ details[open] p{animation:t-swap 260ms ease-out}
 /* ===== Funnel v3 (21 Dec 2026) — full-screen app-like /test + /parents.
    Minimal top bar, one question per viewport, vertical gauge, result hero.
    System sans, tight tracking, squircle, rationed neon, no slab/uppercase. */
+html:has(body.funnel-v3){background:#040604}
 body.funnel-v3{
   --fv3-ink:#040604;
   --fv3-card:linear-gradient(165deg,rgba(255,255,255,.065),rgba(255,255,255,.028));
@@ -1220,6 +1263,8 @@ body.funnel-v3 h1,body.funnel-v3 h2,body.funnel-v3 h3{
   background:rgba(163,230,53,.07);color:#dff3c2;font-weight:700;font-size:.88rem;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.09)}
 .fv3-trust{text-align:center;color:var(--muted);font-size:.9rem;font-weight:650;margin:16px 0 0}
+.fv3-trust-price{text-align:center;color:var(--muted);font-size:.9rem;font-weight:600;margin:8px 0 0}
+.fv3-trust-price strong{color:#dff3c2;font-weight:760}
 
 /* --- Questions --- */
 .fv3-q{padding-top:22px}
@@ -1234,7 +1279,7 @@ body.funnel-v3 h1,body.funnel-v3 h2,body.funnel-v3 h3{
   background:rgba(163,230,53,.10);border:1px solid rgba(163,230,53,.22);color:var(--accent);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.10);transition:background-color 180ms,color 180ms,transform 300ms var(--fv3-spring)}
 .fv3-chip svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.fv3-chip-num{font-weight:800;font-size:1rem;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.fv3-chip-num{font-weight:800;font-size:.92rem;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden}
 .fv3-opt-text{flex:1;display:flex;flex-direction:column;gap:1px;min-width:0}
 .fv3-opt-text strong{font-size:1.13rem;font-weight:730;letter-spacing:-.02em}
 .fv3-opt-text small{color:var(--muted);font-size:.9rem;font-weight:600}
@@ -1389,6 +1434,71 @@ body.fv3-result-on .fv3-stage{padding-bottom:150px}
   font-weight:820;text-decoration:none;box-shadow:0 12px 32px rgba(163,230,53,.32),inset 0 1px 0 rgba(255,255,255,.5);
   transition:transform 140ms var(--fv3-ease)}
 .fv3-sticky-share:active,.fv3-sticky-build:active{transform:scale(.97)}
+button.fv3-sticky-build{border:0;font:inherit;cursor:pointer}
+.fv3-cta:disabled,.fv3-sticky-build:disabled{opacity:.65;cursor:wait}
+.fv3-parent-confirm{display:flex;gap:13px;align-items:flex-start;text-align:left;padding:18px;border-radius:24px;
+  margin:18px 0 4px;border:1px solid var(--fv3-line-soft);background:var(--fv3-card);cursor:pointer}
+.fv3-parent-confirm:has(input:checked){border-color:rgba(163,230,53,.8);background:linear-gradient(165deg,rgba(163,230,53,.17),rgba(163,230,53,.06))}
+.fv3-parent-confirm input{width:24px;height:24px;margin-top:2px;accent-color:var(--accent2);flex:0 0 auto}
+.fv3-parent-confirm strong{display:block;font-size:1.04rem;font-weight:760;color:var(--text)}
+.fv3-parent-confirm small{color:var(--muted);font-weight:600}
+.fv3-checkout-note{color:#fca5a5;font-weight:650;margin:12px 0 0}
+.fv3-checkout-note:empty{margin:0}
+.fv3-checkout-sub{font-size:.88rem;margin:10px 0 0}
+.fv3-q-trust{color:var(--muted);font-size:.92rem;font-weight:600;margin:-12px 0 22px}
+.fv3-q-trust strong{color:#dff3c2;font-weight:760}
+.fv3-preview .check li{padding:7px 0 7px 30px;color:#e2edda;font-weight:620}
+.fv3-unlocked{margin:18px 0 6px;padding:20px;border-radius:24px;border:1px solid rgba(163,230,53,.5);
+  background:linear-gradient(165deg,rgba(163,230,53,.16),rgba(163,230,53,.05))}
+.fv3-unlocked-tag{color:var(--accent);font-weight:780;letter-spacing:.12em;text-transform:uppercase;font-size:.72rem;margin:0 0 8px}
+.fv3-unlocked h4{font-size:1.25rem;margin:0 0 8px;letter-spacing:-.02em}
+.fv3-unlocked p{margin:0}
+.fv3-weeks{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
+.fv3-weeks li{display:flex;justify-content:space-between;gap:12px;padding:13px 16px;border-radius:18px;
+  border:1px solid var(--fv3-line-soft);background:rgba(255,255,255,.04);font-weight:700;color:#c9dabf}
+.fv3-weeks .fv3-lock{color:var(--muted);font-size:.85rem;font-weight:650;white-space:nowrap}
+.fv3-checkout-name{text-align:left;margin:18px 0 4px}
+.fv3-checkout-name label{display:block;font-weight:720;margin:0 0 8px;color:var(--text)}
+.fv3-checkout-name input{width:100%;min-height:56px;padding:14px 16px;border-radius:18px;font:inherit;
+  border:1px solid var(--fv3-line-soft);background:rgba(255,255,255,.05);color:var(--text)}
+.fv3-addon-row{display:flex;gap:13px;align-items:flex-start;text-align:left;padding:16px 18px;border-radius:22px;
+  margin:12px 0 0;border:1px solid var(--fv3-line-soft);background:var(--fv3-card);cursor:pointer}
+.fv3-addon-row:has(input:checked){border-color:rgba(163,230,53,.8);background:linear-gradient(165deg,rgba(163,230,53,.17),rgba(163,230,53,.06))}
+.fv3-addon-row input{width:24px;height:24px;margin-top:2px;accent-color:var(--accent2);flex:0 0 auto}
+.fv3-addon-row strong{display:block;font-weight:760;color:var(--text)}
+.fv3-addon-row small{color:var(--muted);font-weight:600}
+.fv3-downsell{margin:20px 0 16px;text-align:center}
+.fv3-downsell-link{background:none;border:0;font:inherit;font-weight:700;color:#dff3c2;
+  text-decoration:underline;text-underline-offset:4px;cursor:pointer;padding:12px 8px;min-height:44px}
+.fv3-downsell form{text-align:left;margin-top:8px;padding:24px;border-radius:28px;
+  border:1px solid var(--fv3-line-soft);background:var(--fv3-card)}
+.fv3-downsell-sub{color:#c9dabf;line-height:1.55;margin:0 0 18px}
+.fv3-downsell .field{margin:0 0 14px}
+.fv3-downsell .field label{display:block;font-weight:720;margin:0 0 8px}
+.fv3-downsell .field input{width:100%;min-height:56px;padding:14px 16px;border-radius:18px;font:inherit;
+  border:1px solid var(--fv3-line-soft);background:rgba(255,255,255,.05);color:var(--text)}
+.fv3-downsell-cta{margin-top:16px}
+
+/* --- Building transition (gate -> result) --- */
+.fv3-building{padding-top:22px}
+.fv3-building h2{font-size:clamp(2.35rem,10.5vw,3.4rem);margin:0 0 26px}
+.fv3-building-lines{list-style:none;margin:0 0 30px;padding:0;display:grid;gap:12px}
+.fv3-building-lines li{display:flex;align-items:center;gap:13px;padding:16px 18px;border-radius:22px;
+  border:1px solid var(--fv3-line-soft);background:var(--fv3-card);font-weight:700;color:#e2edda;
+  opacity:0;animation:fv3-building-in 420ms var(--fv3-ease) forwards}
+.fv3-building-check{display:grid;place-items:center;width:30px;height:30px;flex:0 0 auto;border-radius:50%;
+  background:rgba(163,230,53,.16);color:var(--accent)}
+.fv3-building-check svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+@keyframes fv3-building-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.fv3-building-bar{height:5px;border-radius:5px;background:rgba(255,255,255,.09);overflow:hidden}
+.fv3-building-bar i{display:block;height:100%;width:100%;border-radius:5px;transform-origin:left center;
+  background:linear-gradient(90deg,var(--accent-dark),var(--accent),#d9f99d);
+  box-shadow:0 0 12px rgba(163,230,53,.65);animation:fv3-building-fill 2s cubic-bezier(.32,.72,0,1) forwards}
+@keyframes fv3-building-fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media (prefers-reduced-motion:reduce){
+  .fv3-building-lines li{opacity:1;animation:none}
+  .fv3-building-bar i{animation:none;transform:scaleX(1)}
+}
 
 /* --- SEO / footer (below the app stage) --- */
 .fv3-seo{max-width:560px;margin:0 auto;padding:64px 20px 30px;border-top:1px solid var(--fv3-line-soft)}

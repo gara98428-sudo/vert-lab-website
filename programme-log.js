@@ -98,6 +98,126 @@
       });
     });
     syncPrintValues(document);
+    weekTabs();
+    restTimer();
+    baseline();
+    nutrition();
+  }
+
+  function weekTabs() {
+    var weeks = Array.prototype.slice.call(document.querySelectorAll('.prog-week'));
+    if (weeks.length < 2 || document.querySelector('.prog-tabs')) return;
+    var bar = document.createElement('div');
+    bar.className = 'prog-tabs no-print';
+    bar.setAttribute('role', 'tablist');
+    var labels = weeks.map(function (w, i) {
+      var h = w.querySelector('h2');
+      var t = h ? h.textContent : '';
+      var m = /WEEK (\d+)/.exec(t);
+      return m ? 'Week ' + m[1] : t.slice(0, 18);
+    }).concat(['All']);
+    labels.forEach(function (label, i) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.textContent = label;
+      if (i === 0) b.className = 'on';
+      b.addEventListener('click', function () {
+        bar.querySelectorAll('button').forEach(function (x) { x.classList.remove('on'); });
+        b.classList.add('on');
+        weeks.forEach(function (w, j) { w.style.display = (i === weeks.length || i === j) ? '' : 'none'; });
+        bar.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+      bar.appendChild(b);
+    });
+    weeks[0].parentNode.insertBefore(bar, weeks[0]);
+    weeks.forEach(function (w, j) { w.style.display = j === 0 ? '' : 'none'; });
+  }
+
+  function restTimer() {
+    if (document.querySelector('.prog-timerbar')) return;
+    var bar = document.createElement('div');
+    bar.className = 'prog-timerbar no-print';
+    bar.innerHTML = '<span class="t-label" id="restLabel">Rest</span>' +
+      [45, 90, 120].map(function (sec) {
+        return '<button type="button" data-sec="' + sec + '">' + (sec === 120 ? '2:00' : sec + 's') + '</button>';
+      }).join('') + '<button type="button" data-sec="0">Stop</button>';
+    document.body.appendChild(bar);
+    var label = bar.querySelector('#restLabel');
+    var timer = null;
+    function fmt(sec) { return Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0'); }
+    bar.addEventListener('click', function (e) {
+      var sec = parseInt(e.target.getAttribute('data-sec'), 10);
+      if (isNaN(sec)) return;
+      clearInterval(timer);
+      if (!sec) { label.textContent = 'Rest'; return; }
+      var left = sec;
+      label.textContent = fmt(left);
+      timer = setInterval(function () {
+        left--;
+        if (left <= 0) {
+          clearInterval(timer);
+          label.textContent = 'GO';
+          if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+          try {
+            var ctx = new (window.AudioContext || window.webkitAudioContext)();
+            var o = ctx.createOscillator(), g = ctx.createGain();
+            o.connect(g); g.connect(ctx.destination);
+            o.frequency.value = 880; g.gain.value = 0.15;
+            o.start(); o.stop(ctx.currentTime + 0.35);
+          } catch (err) { /* no audio — label + vibrate still fire */ }
+          setTimeout(function () { label.textContent = 'Rest'; }, 4000);
+        } else label.textContent = fmt(left);
+      }, 1000);
+    });
+  }
+
+  function baseline() {
+    var box = document.getElementById('baselineBox');
+    if (!box) return;
+    store.baseline = store.baseline || {};
+    var result = document.getElementById('baselineResult');
+    function update() {
+      var b = store.baseline;
+      var baseVert = b.baseStanding && b.baseJump ? b.baseJump - b.baseStanding : null;
+      var reVert = b.retestStanding && b.retestJump ? b.retestJump - b.retestStanding : null;
+      if (baseVert !== null && reVert !== null) {
+        var diff = reVert - baseVert;
+        result.textContent = 'Baseline ' + baseVert + 'cm \u2192 Week 6 ' + reVert + 'cm (' + (diff >= 0 ? '+' : '') + diff + 'cm). Same method, real proof.';
+      } else if (baseVert !== null) result.textContent = 'Baseline vertical: ' + baseVert + 'cm. Beat it in Week 6.';
+      else result.textContent = 'Fill in Day 1, then come back in Week 6.';
+    }
+    box.querySelectorAll('[data-baseline]').forEach(function (input) {
+      var f = input.getAttribute('data-baseline');
+      if (store.baseline[f]) input.value = store.baseline[f];
+      else if (input.value) store.baseline[f] = parseInt(input.value, 10);
+      input.addEventListener('input', function () {
+        store.baseline[f] = input.value ? parseInt(input.value, 10) : null;
+        save(); update();
+      });
+    });
+    update();
+  }
+
+  function nutrition() {
+    var checks = document.querySelectorAll('.nut-check');
+    if (!checks.length) return;
+    store.nutrition = store.nutrition || {};
+    function scores() {
+      document.querySelectorAll('.nut-score').forEach(function (cell) {
+        var day = cell.getAttribute('data-day');
+        var n = 0;
+        checks.forEach(function (c) { if (c.getAttribute('data-day') === day && c.checked) n++; });
+        cell.textContent = n + '/5';
+      });
+    }
+    checks.forEach(function (c) {
+      var id = c.getAttribute('data-day') + '-' + c.getAttribute('data-item');
+      c.checked = !!store.nutrition[id];
+      c.addEventListener('change', function () {
+        store.nutrition[id] = c.checked;
+        save(); scores();
+      });
+    });
+    scores();
   }
 
   window.VERTLAB_LOG = {

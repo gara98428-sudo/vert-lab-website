@@ -1,8 +1,13 @@
 // VERT LAB quiz — /test.html (funnel v3, app-like full-screen flow)
 // CRITICAL DESIGN DECISION (fixes the old Lovable bug):
-// The result is computed CLIENT-SIDE and shown INSTANTLY, even if the
-// save/email API fails. The POST to /api/quiz is best-effort and
-// fire-and-forget: it never blocks the result. One silent retry.
+// FLIPPED FUNNEL (27 Dec 2026, his direction): 8 taps, NO email gate.
+// The result page IS the checkout page — diagnosis, live 6-week preview
+// (Week 1 Day 1 unlocked), add-ons and the £17 unlock posting straight to
+// /api/checkout. The free 7-Day Fix is the downsell underneath: only
+// then is an email captured (POST /api/quiz, best-effort, one retry).
+// /build stays for direct/parent traffic. Under-18s tick parent/guardian
+// agreement on the result page. Bio traffic (?start=1 or link-in-bio
+// UTMs) drops straight into Question 1.
 // Scoring rules are a DRAFT — see README.md, marked [TO CONFIRM].
 (function () {
   'use strict';
@@ -30,9 +35,9 @@
     return '<svg viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[name] || ICONS.dot) + '</svg>';
   }
   var QUESTIONS = [
-    { key: 'position', q: 'What position<br>do you play?', hint: 'Your role shapes the build.', options: [
-      { v: 'Guard', icon: 'bolt' }, { v: 'Wing', icon: 'wing' }, { v: 'Forward', icon: 'shield' },
-      { v: 'Centre', icon: 'tall' }, { v: 'No set position', icon: 'compass' } ] },
+    { key: 'goal', q: 'The goal?', hint: 'What we are building towards.', options: [
+      { v: 'Touch the rim', icon: 'rim' }, { v: 'Dunk', icon: 'bolt' },
+      { v: 'Block and rebound', icon: 'shield' }, { v: 'Explosive first step', icon: 'target' } ] },
     { key: 'ageBand', q: 'How old<br>are you?', hint: 'Under-18s involve a parent or guardian.', options: [
       { v: '13-15' }, { v: '16-17' }, { v: '18' }, { v: '19-25' }, { v: '26+' } ] },
     { key: 'days', q: 'How many days<br>can you train?', hint: 'Per week, honestly. Consistency beats volume.', options: [
@@ -42,25 +47,13 @@
       { v: 'None', icon: 'home', sub: 'Bodyweight only' },
       { v: 'Dumbbells', icon: 'dumbbell', sub: 'At home' },
       { v: 'Full gym', icon: 'gym', sub: 'Weights room access' } ] },
-    { key: 'jumpLevel', q: 'How high can<br>you jump now?', hint: 'Best guess is fine. You can measure next.', options: [
+    { key: 'jumpLevel', q: 'How high can<br>you jump now?', hint: 'Best guess is fine. This sets your starting point.', options: [
       { v: 'Can touch the rim', icon: 'rim' }, { v: 'Almost touch the rim', icon: 'target' },
       { v: 'Can touch the wall', icon: 'wall' }, { v: 'Never tested', icon: 'help' } ] },
-    { key: 'jumpStyle', q: 'How do you<br>jump best?', hint: 'Your natural take-off.', options: [
-      { v: 'One foot' }, { v: 'Two feet' }, { v: 'Both the same' }, { v: 'Not sure' } ] },
+    { key: 'strengthMarker', q: 'Split squats:<br>reps each leg?', hint: 'Bodyweight, full depth, no stopping. Sets your load.', options: [
+      { v: 'Under 8' }, { v: '8-15' }, { v: '16-25' }, { v: '25+ easy' } ] },
     { key: 'approachGain', q: 'Running jump vs<br>standing jump?', hint: 'Approach should add height. Does yours?', options: [
       { v: 'Much higher running' }, { v: 'A bit higher' }, { v: 'Same or lower' }, { v: 'Never compared' } ] },
-    { key: 'trainingHistory', q: 'Strength training<br>so far?', hint: 'Be honest. It sets your starting load.', options: [
-      { v: 'Never lifted' }, { v: 'Bodyweight only' }, { v: 'Lifting under a year' }, { v: 'Lifting 1+ years' } ] },
-    { key: 'strengthMarker', q: 'Split squats:<br>reps each leg?', hint: 'Bodyweight, full depth, no stopping.', options: [
-      { v: 'Under 8' }, { v: '8-15' }, { v: '16-25' }, { v: '25+ easy' } ] },
-    { key: 'ankleMobility', q: 'Knee-to-wall:<br>how far?', hint: 'Foot flat, knee touches wall. Measure toe to wall.', options: [
-      { v: 'Under 5cm' }, { v: '5-10cm' }, { v: 'Over 10cm' }, { v: 'Never tested' } ] },
-    { key: 'landing', q: 'Your landings<br>sound like?', hint: 'Quiet landings = control.', options: [
-      { v: 'Quiet and balanced' }, { v: 'Loud' }, { v: 'Knees cave in' }, { v: 'I stumble' } ] },
-    { key: 'schedule', q: 'Team training<br>+ games weekly?', hint: 'Jump work must fit around these.', options: [
-      { v: '0-1 sessions' }, { v: '2-3 sessions' }, { v: '4+ sessions' } ] },
-    { key: 'goal', q: 'The goal?', hint: 'What we are building towards.', options: [
-      { v: 'Touch the rim' }, { v: 'Dunk' }, { v: 'Block and rebound' }, { v: 'Explosive first step' } ] },
     { key: 'pain', q: 'Any pain when<br>you jump or land?', hint: 'Pain changes the plan. Be honest here.', options: [
       { v: 'No', icon: 'check', sub: 'Pain-free' }, { v: 'Knees', icon: 'knee' },
       { v: 'Ankles', icon: 'ankle' }, { v: 'Back', icon: 'back' }, { v: 'Other', icon: 'dot' } ] }
@@ -79,11 +72,6 @@
   };
   var answers = VERTLAB.loadQuiz() || {};
   var step = -1; // -1 = intro, 0..5 questions, 6 = measure
-  var GOALS = [
-    { v: 'Touch the rim', icon: 'rim' },
-    { v: 'Dunk', icon: 'bolt' },
-    { v: 'Jump higher', icon: 'tall' }
-  ];
   function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function num(v) { var n = parseFloat(v); return isFinite(n) ? n : null; }
   function measurements(a) {
@@ -106,7 +94,8 @@
   var backBtn = document.getElementById('funnelBack');
   var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var stageDir = 1;
-  var TOTAL = QUESTIONS.length + 2; // questions + measure + gate
+  var TOTAL = QUESTIONS.length; // 8 taps, no measure step, no email gate
+  var lead = { firstName: '', email: '', parentEmail: null }; // filled only by the free-fix downsell
 
   function setChrome(frac, label, showBack) {
     bar.style.transform = 'scaleX(' + frac + ')';
@@ -168,13 +157,14 @@
     setChrome(0.02, 'Free test', false);
     quizEl.innerHTML =
       '<div class="fv3-intro">' +
-      '<p class="fv3-eyebrow fv3-anim">Free · about 90 seconds</p>' +
+      '<p class="fv3-eyebrow fv3-anim">Free · about 60 seconds</p>' +
       '<h2 class="fv3-anim fv3-intro-title">Find what’s<br>limiting<br>your jump.</h2>' +
       introVisual() +
-      '<p class="fv3-sub fv3-anim">Fourteen quick taps. Your real numbers. One limiter — and a free 7-Day Limiter Fix for it.</p>' +
+      '<p class="fv3-sub fv3-anim">Eight quick taps. One limiter — and a preview of your custom 6-week build.</p>' +
       '<div class="fv3-limiters fv3-anim" aria-hidden="true"><span>Strength</span><span>Power</span><span>Mechanics</span><span>Recovery</span></div>' +
       '<button type="button" class="btn fv3-cta fv3-anim" id="startBtn">Start free test</button>' +
-      '<p class="fv3-trust fv3-anim">No payment · No gym needed · Ages 13+</p>' +
+      '<p class="fv3-trust fv3-anim">No payment for the test · No gym needed · Ages 13+</p>' +
+      '<p class="fv3-trust-price fv3-anim">Want the full 6-week build after? <strong><span data-offer-price>£17</span> one-off · No subscription</strong></p>' +
       '</div>';
     animateStage();
     document.getElementById('startBtn').addEventListener('click', function () {
@@ -184,16 +174,20 @@
 
   function render() {
     if (step < 0) { renderIntro(); return; }
-    if (step >= QUESTIONS.length) { renderMeasure(); return; }
+    if (step >= QUESTIONS.length) { finishQuiz(); return; }
     var q = QUESTIONS[step];
     setChrome((step + 1) / TOTAL, (step + 1) + ' / ' + TOTAL, true);
     var html = '<div class="fv3-q"><p class="fv3-eyebrow fv3-anim">Question ' + (step + 1) + ' of ' + QUESTIONS.length + '</p>' +
       '<h2 class="fv3-anim">' + q.q + '</h2><p class="fv3-sub fv3-anim">' + q.hint + '</p>' +
+      (step === 0 ? '<p class="fv3-q-trust fv3-anim">Free test · Full build <strong><span data-offer-price>£17</span> one-off</strong> · No subscription</p>' : '') +
       '<div class="fv3-options" role="radiogroup" aria-label="' + q.q.replace(/<br>/g, ' ') + '">';
     q.options.forEach(function (opt, i) {
       var sel = answers[q.key] === opt.v;
+      // Chip holds an icon, a short numeric value (age/days), or the option
+      // number — never the full text, which overflowed the chip on phones.
+      var chipText = /^[\d+\-]+$/.test(opt.v) && opt.v.length <= 5 ? opt.v : String(i + 1);
       var chip = opt.icon ? '<span class="fv3-chip">' + icon(opt.icon) + '</span>'
-        : '<span class="fv3-chip fv3-chip-num">' + opt.v + '</span>';
+        : '<span class="fv3-chip fv3-chip-num">' + chipText + '</span>';
       var label = opt.icon || opt.sub ? '<span class="fv3-opt-text"><strong>' + opt.v + '</strong>' +
         (opt.sub ? '<small>' + opt.sub + '</small>' : '') + '</span>' : '<span class="fv3-opt-text"><strong>' + opt.v + '</strong></span>';
       html += '<button type="button" class="fv3-opt fv3-anim' + (sel ? ' selected' : '') + '" data-v="' + opt.v.replace(/"/g, '') +
@@ -220,110 +214,25 @@
     });
   }
 
-  function renderMeasure() {
-    setChrome((QUESTIONS.length + 1) / TOTAL, (QUESTIONS.length + 1) + ' / ' + TOTAL, true);
-    var html = '<div class="fv3-q"><p class="fv3-eyebrow fv3-anim">Your numbers · optional</p>' +
-      '<h2 class="fv3-anim">How high<br>do you reach?</h2>' +
-      '<p class="fv3-sub fv3-anim">Real numbers beat guesses. Measure in cm against a wall — or skip.</p>' +
-      '<div class="fv3-goals fv3-anim" role="radiogroup" aria-label="Goal">' +
-      GOALS.map(function (g) {
-        return '<button type="button" class="fv3-goal' + (answers.goal === g.v ? ' selected' : '') + '" data-goal="' + g.v +
-          '" role="radio" aria-checked="' + (answers.goal === g.v ? 'true' : 'false') + '">' +
-          '<span class="fv3-chip">' + icon(g.icon) + '</span><strong>' + g.v + '</strong></button>';
-      }).join('') + '</div>' +
-      '<div class="fv3-measure fv3-anim"><div class="fv3-measure-inputs">' +
-      '<div class="field"><label for="standingReachCm">Standing reach</label>' +
-      '<div class="fv3-num"><input id="standingReachCm" type="number" inputmode="decimal" min="140" max="290" placeholder="225" value="' + (answers.standingReachCm || '') + '"><span>cm</span></div>' +
-      '<p class="hint">Flat feet, arm stretched up.</p></div>' +
-      '<div class="field"><label for="jumpReachCm">Jump reach</label>' +
-      '<div class="fv3-num"><input id="jumpReachCm" type="number" inputmode="decimal" min="160" max="390" placeholder="285" value="' + (answers.jumpReachCm || '') + '"><span>cm</span></div>' +
-      '<p class="hint">Highest fingertip mark you can touch.</p></div>' +
-      '<div class="field"><label for="heightCm">Height</label>' +
-      '<div class="fv3-num"><input id="heightCm" type="number" inputmode="decimal" min="120" max="235" placeholder="178" value="' + (answers.heightCm || '') + '"><span>cm</span></div></div>' +
-      '</div>' +
-      '<div class="fv3-vgauge" aria-hidden="true">' +
-      '<div class="fv3-vgauge-fill" id="vFill"></div>' +
-      '<div class="fv3-vgauge-rim"><span>Rim 305</span></div>' +
-      '<div class="fv3-vgauge-mark mark-jump" id="vJump"><span>Jump</span></div>' +
-      '<div class="fv3-vgauge-mark mark-standing" id="vStanding"><span>Standing</span></div>' +
-      '<div class="fv3-vgauge-base"></div></div></div>' +
-      '<p class="fv3-live fv3-anim" id="gaugeLive">Add both reaches to see your vertical live.</p>' +
-      '<p class="hint" id="measureHint"></p>' +
-      '<button type="button" class="btn fv3-cta fv3-anim" id="measureNextBtn">Continue</button>' +
-      '<button type="button" class="fv3-skip fv3-anim" id="skipMeasureBtn">Skip measurements</button></div>';
-    quizEl.innerHTML = html;
-    animateStage();
-    quizEl.querySelectorAll('[data-goal]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        answers.goal = btn.getAttribute('data-goal'); VERTLAB.saveQuiz(answers);
-        quizEl.querySelectorAll('[data-goal]').forEach(function (o) {
-          var on = o === btn;
-          o.classList.toggle('selected', on);
-          o.setAttribute('aria-checked', on ? 'true' : 'false');
-        });
-      });
-    });
-    function pct(v) { return Math.max(0, Math.min(100, ((v - 150) / (330 - 150)) * 100)); }
-    function gauge() {
-      var st = num(document.getElementById('standingReachCm').value);
-      var ju = num(document.getElementById('jumpReachCm').value);
-      var fill = document.getElementById('vFill'), live = document.getElementById('gaugeLive');
-      var dS = document.getElementById('vStanding'), dJ = document.getElementById('vJump');
-      dS.style.bottom = (st ? pct(st) : 0) + '%'; dS.style.opacity = st ? 1 : 0;
-      dJ.style.bottom = (ju ? pct(ju) : 0) + '%'; dJ.style.opacity = ju ? 1 : 0;
-      fill.style.height = (ju ? pct(ju) : 0) + '%';
-      var m = (st && ju) ? measurements({ standingReachCm: st, jumpReachCm: ju }) : null;
-      if (m) live.innerHTML = 'Vertical <strong>' + m.verticalCm + 'cm</strong> · ' +
-        (m.rimGapCm > 0 ? '<strong>' + m.rimGapCm + 'cm</strong> to the rim' : '<strong>Rim height reached</strong>');
-      else if (st && ju) live.textContent = 'Those numbers do not look right together — check them, or skip.';
-      else live.textContent = 'Add both reaches to see your vertical live.';
-    }
-    ['standingReachCm', 'jumpReachCm'].forEach(function (id) {
-      document.getElementById(id).addEventListener('input', gauge);
-    });
-    gauge();
-    function collect() {
-      ['heightCm', 'standingReachCm', 'jumpReachCm'].forEach(function (k) {
-        var v = document.getElementById(k).value.trim();
-        if (v) answers[k] = v; else delete answers[k];
-      });
-      VERTLAB.saveQuiz(answers);
-    }
-    document.getElementById('skipMeasureBtn').addEventListener('click', function () { collect(); showGate(); });
-    document.getElementById('measureNextBtn').addEventListener('click', function () {
-      collect();
-      if ((answers.standingReachCm || answers.jumpReachCm) && !measurements(answers)) {
-        document.getElementById('measureHint').textContent =
-          'Those numbers do not look right together — check them, or skip and your limiter result still works.';
-        return;
-      }
-      showGate();
-    });
-  }
-
   if (backBtn) backBtn.addEventListener('click', function () {
     stageDir = -1;
-    var gate = document.getElementById('gate');
-    if (!gate.hidden) { gate.hidden = true; quizEl.hidden = false; step = QUESTIONS.length; render(); }
-    else if (step > 0) { step--; render(); }
+    if (step > 0) { step--; render(); }
     else if (step === 0) { step = -1; render(); }
     stageDir = 1; scrollTop();
   });
 
-  function showGate() {
-    quizEl.hidden = true;
-    setChrome(1, TOTAL + ' / ' + TOTAL, true);
-    var gate = document.getElementById('gate');
-    gate.hidden = false;
-    if (!reducedMotion && gate.animate) gate.animate(
-      [{ opacity: 0, transform: 'translateY(26px)', filter: 'blur(6px)' }, { opacity: 1, transform: 'none', filter: 'blur(0)' }],
-      { duration: 480, easing: 'cubic-bezier(.23,1,.32,1)', fill: 'backwards' });
-    var under18 = answers.ageBand === '13-15' || answers.ageBand === '16-17' || answers.ageBand === '16-18';
-    document.getElementById('parentField').hidden = !under18;
-    scrollTop();
+  function finishQuiz() {
+    answers.limiter = score(answers);
+    VERTLAB.saveQuiz(answers);
+    if (window.VERTLAB) { VERTLAB.track('questionnaire_complete'); VERTLAB.track('test_complete'); }
+    showBuilding(function () {
+      quizEl.hidden = true;
+      showResult();
+    });
   }
 
   // Best-effort save: never throws, never blocks, one silent retry.
+  var leadNoteText = '';
   function saveLead(payload) {
     var attempt = 0;
     function tryOnce() {
@@ -331,8 +240,9 @@
       fetch('/api/quiz', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), keepalive: true })
         .then(function (r) { return r.json().catch(function () { return {}; }); })
         .then(function (j) {
-          var note = document.getElementById('saveNote');
-          if (note) note.textContent = j.emailSent ? 'Day 0 sent. Check your inbox and spam folder.' : 'Your result is ready. If the Day 0 email does not arrive in a few minutes, check spam or contact support.';
+          leadNoteText = j.emailSent ? 'Day 0 sent. Check your inbox and spam folder.' : 'Your result is ready. If the Day 0 email does not arrive in a few minutes, check spam or contact support.';
+          var note = document.getElementById('downsellNote');
+          if (note) note.textContent = leadNoteText;
           if (j.offer && window.VERTLAB) document.dispatchEvent(new CustomEvent('vertlab:offer', { detail: j.offer }));
         })
         .catch(function () { if (attempt < 2) setTimeout(tryOnce, 5000); });
@@ -344,7 +254,7 @@
     if (!m) {
       return '<div class="fv3-result-hero"><span class="fv3-badge">' + result + ' limiter</span>' +
         '<p class="fv3-hero-label">Your limiter</p><p class="fv3-hero-word">' + result + '</p>' +
-        '<p class="fv3-hero-sub">Add wall measurements next time to turn this into numbers. Retest the same way on day 7.</p></div>';
+        '<p class="fv3-hero-sub">Train this first and the rest of your build gets easier. Your preview is below.</p></div>';
     }
     var rimPct = Math.max(0, Math.min(100, (m.jumpReachCm / 305) * 100));
     return '<div class="fv3-result-hero"><span class="fv3-badge">' + result + ' limiter</span>' +
@@ -361,48 +271,248 @@
       '</div><p class="fv3-hero-note">Dunk figure is an estimate (~320cm reach), not a promise.</p></div>';
   }
 
-  function showResult(payload) {
+  // Short personalised transition between the last tap and the result,
+  // so the custom build feels earned. Lines come from their own answers.
+  function showBuilding(done) {
+    var equip = answers.equipment === 'None' ? 'No equipment — bodyweight build'
+      : answers.equipment === 'Dumbbells' ? 'Dumbbells at home'
+      : answers.equipment === 'Full gym' ? 'Full gym access' : 'Your equipment';
+    var painLine = answers.pain && answers.pain !== 'No'
+      ? answers.pain + ' flagged — landing load adjusted'
+      : 'No pain reported';
+    var lines = [
+      equip,
+      (answers.days || '3') + ' days a week · 30–50 min sessions',
+      painLine,
+      'Goal: ' + (answers.goal || 'jump higher').toLowerCase()
+    ];
+    quizEl.hidden = false;
+    setChrome(1, 'Building your plan', false);
+    quizEl.innerHTML =
+      '<div class="fv3-building" role="status" aria-live="polite">' +
+      '<p class="fv3-eyebrow">Building your plan</p>' +
+      '<h2>Built around<br>your answers.</h2>' +
+      '<ul class="fv3-building-lines">' +
+      lines.map(function (line, i) {
+        return '<li style="animation-delay:' + (i * 380) + 'ms"><span class="fv3-building-check">' +
+          icon('check') + '</span>' + esc(line) + '</li>';
+      }).join('') +
+      '</ul>' +
+      '<div class="fv3-building-bar" aria-hidden="true"><i></i></div>' +
+      '</div>';
+    scrollTop();
+    setTimeout(done, reducedMotion ? 350 : 2100);
+  }
+
+  var checkoutStarted = false;
+  function checkoutTotalPence() {
+    var sBox = document.getElementById('addStrengthBox');
+    var nBox = document.getElementById('addNutritionBox');
+    return VERTLAB.totalPence(sBox && sBox.checked, nBox && nBox.checked);
+  }
+  function updateUnlockTotals() {
+    var total = VERTLAB.fmt(checkoutTotalPence());
+    var unlockBtn = document.getElementById('unlockBtn');
+    if (unlockBtn && !checkoutStarted) unlockBtn.textContent = 'Unlock my 6-week build — ' + total;
+    var sticky = document.getElementById('stickyUnlockBtn');
+    if (sticky) sticky.textContent = 'Unlock mine · ' + total;
+  }
+  function startCheckout(result) {
+    if (checkoutStarted) return;
+    var under18 = answers.ageBand === '13-15' || answers.ageBand === '16-17' || answers.ageBand === '16-18';
+    var tick = document.getElementById('resultParentConfirmBox');
+    var note = document.getElementById('checkoutNote');
+    var nameEl = document.getElementById('checkoutName');
+    var firstName = (nameEl ? nameEl.value.trim() : '') || lead.firstName;
+    if (!firstName) {
+      if (note) note.textContent = 'Add your first name so the programme is built for you.';
+      if (nameEl) { nameEl.focus(); nameEl.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'center' }); }
+      return;
+    }
+    if (under18 && tick && !tick.checked) {
+      if (note) note.textContent = 'Under 18: please tick that a parent/guardian knows about this purchase and agrees to it.';
+      tick.focus();
+      tick.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'center' });
+      return;
+    }
+    checkoutStarted = true;
+    var btns = [document.getElementById('unlockBtn'), document.getElementById('stickyUnlockBtn')].filter(Boolean);
+    btns.forEach(function (b) { b.disabled = true; });
+    var unlockBtn = document.getElementById('unlockBtn');
+    if (unlockBtn) unlockBtn.textContent = 'Starting secure checkout…';
+    if (note) note.textContent = '';
+    var body = {
+      name: firstName, position: answers.position || 'No set position',
+      ageBand: answers.ageBand || '', days: parseInt(answers.days, 10) || 3,
+      equipment: answers.equipment || 'None', jumpLevel: answers.jumpLevel || 'Never tested',
+      limiter: result, pain: answers.pain || 'No', goals: '',
+      heightCm: answers.heightCm || '', standingReachCm: answers.standingReachCm || '',
+      jumpReachCm: answers.jumpReachCm || '', jumpStyle: answers.jumpStyle || '',
+      approachGain: answers.approachGain || '', trainingHistory: answers.trainingHistory || '',
+      strengthMarker: answers.strengthMarker || '', ankleMobility: answers.ankleMobility || '',
+      landing: answers.landing || '', schedule: answers.schedule || '', goal: answers.goal || '',
+      addStrength: !!(document.getElementById('addStrengthBox') || {}).checked,
+      addNutrition: !!(document.getElementById('addNutritionBox') || {}).checked,
+      utm: VERTLAB.utm(), leadEmail: lead.email || ''
+    };
+    if (window.VERTLAB) VERTLAB.track('checkout_start', { value_pence: checkoutTotalPence(), currency: 'GBP' });
+    fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (res) {
+        if (res.ok && res.j.url) { location.href = res.j.url; return; }
+        throw new Error(res.j.error || 'Checkout could not start.');
+      })
+      .catch(function (err) {
+        checkoutStarted = false;
+        btns.forEach(function (b) { b.disabled = false; });
+        updateUnlockTotals();
+        if (note) note.innerHTML = esc(err.message) +
+          ' Or use the <a href="/build">build page</a>, or email support@vertlab.co.uk.';
+      });
+  }
+
+  var WEEK_TITLES = ['Foundation', 'Strength Build', 'Power Build', 'Deload', 'Power Peak', 'Peak + retest'];
+  function previewHtml(result, fix) {
+    var days = parseInt(answers.days, 10) || 3;
+    var sessionTitles = ['Power and Landing', 'Strength',
+      result === 'Mechanics' ? 'Approach and Take-off' : 'Jump and Mechanics',
+      'Strength (lighter)', 'Low-volume jumps'].slice(0, days);
+    var equipLine = answers.equipment === 'None' ? 'Bodyweight only — no gym needed'
+      : answers.equipment === 'Dumbbells' ? 'Built around your dumbbells at home'
+      : 'Built around full gym access';
+    var swapLine = answers.pain === 'Knees'
+      ? 'Knee swaps in: reactive drops become step-down and stick (20cm), jump volume cut by a third'
+      : answers.pain === 'Ankles'
+      ? 'Ankle swaps in: no maximal hopping, controlled landings only'
+      : answers.pain === 'Back'
+      ? 'Back swaps in: no loaded spinal flexion, core work before jumps'
+      : answers.pain && answers.pain !== 'No'
+      ? 'Pain swaps in: controlled landings only, jump volume cut by a third'
+      : 'Pain-free: full jump work, drop jumps added from week 3';
+    return '<section class="fv3-card fv3-preview"><p class="fv3-eyebrow">Your 6-week build · preview</p>' +
+      '<h3>' + days + ' days a week, built for ' + esc((answers.goal || 'jumping higher').toLowerCase()) + '</h3>' +
+      '<ul class="check"><li>' + esc(equipLine) + '</li><li>' + esc(swapLine) + '</li>' +
+      '<li>Each week: ' + esc(sessionTitles.join(' · ')) + '</li></ul>' +
+      '<div class="fv3-unlocked"><p class="fv3-unlocked-tag">Week 1 · Day 1 — unlocked</p>' +
+      '<h4>' + esc(fix.starter[0].replace(/^Day 1 — /, '')) + '</h4>' +
+      '<p><strong>' + esc(fix.title) + '.</strong> ' + esc(fix.detail) + '</p></div>' +
+      '<ul class="fv3-weeks">' +
+      WEEK_TITLES.map(function (title, w) {
+        return '<li><span>Week ' + (w + 1) + ' · ' + title + '</span><span class="fv3-lock">' +
+          (w === 0 ? 'Day 1 open · rest locked' : 'Locked') + '</span></li>';
+      }).join('') +
+      '</ul></section>';
+  }
+
+  function showResult() {
     var result = score(answers);
     var fix = FIXES[result];
     var m = measurements(answers);
     var resultEl = document.getElementById('result');
     var equipLabel = answers.equipment === 'None' ? 'No equipment' : (answers.equipment || 'No equipment');
+    var under18 = answers.ageBand === '13-15' || answers.ageBand === '16-17' || answers.ageBand === '16-18';
     resultEl.innerHTML =
       resultHero(result, m) +
       '<div class="fv3-result-body">' +
-      (payload.firstName ? '<p class="fv3-eyebrow">' + esc(payload.firstName) + ', here’s the read</p>' : '') +
+      '<p class="fv3-eyebrow">Here’s the read</p>' +
       '<h2>' + result + ' is your limiter.</h2>' +
-      '<div class="fv3-answer-chips"><span>' + (answers.position || 'No set position') + '</span><span>' +
-      (answers.days || '3') + ' days/week</span><span>' + equipLabel + '</span></div>' +
+      '<div class="fv3-answer-chips"><span>Goal · ' + esc(answers.goal || 'Jump higher') + '</span><span>' +
+      (answers.days || '3') + ' days/week</span><span>' + esc(equipLabel) + '</span></div>' +
       '<p class="fv3-why">' + EXPLAIN[result] + '</p>' +
-      '<section class="fv3-card fv3-train"><p class="fv3-eyebrow">Train this first</p><h3>' + fix.title + '</h3><p>' + fix.detail + '</p>' +
-      '<ul class="check">' + fix.starter.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ul></section>' +
       (result === 'Recovery' ? '<div class="notice warn"><strong>Important:</strong> This isn’t a diagnosis. If pain keeps coming back, see a qualified professional before jumping again.</div>' : '') +
-      '<section class="fv3-card"><h3>Day 0 is on its way</h3><p>Day 0 session attached, built for ' + esc(payload.firstName) + '. Days 1–7 of your free fix land by email — one short session a day, retest on day 7.</p>' +
-      '<p class="fv3-save-note" id="saveNote">Sending your taster to ' + (payload.parentEmail || payload.email) + '…</p></section>' +
+      previewHtml(result, fix) +
+      '<section class="fv3-price"><p class="fv3-eyebrow">Unlock all 6 weeks</p>' +
+      '<p class="fv3-price-num" data-offer-price>£17</p>' +
+      '<p class="fv3-price-line" data-offer-line>£17 founding (standard £27) · one-off, no subscription</p>' +
+      '<p><strong>14-day fit guarantee:</strong> if the plan doesn’t fit you, we rebuild it or refund you.</p>' +
+      '<div class="field fv3-checkout-name"><label for="checkoutName">First name</label>' +
+      '<input id="checkoutName" type="text" autocomplete="given-name" placeholder="Your name"></div>' +
+      '<label class="fv3-addon-row"><input type="checkbox" id="addStrengthBox"> ' +
+      '<span><strong>Strength add-on — +£12</strong><small>Extra strength sessions across the six weeks.</small></span></label>' +
+      '<label class="fv3-addon-row"><input type="checkbox" id="addNutritionBox"> ' +
+      '<span><strong>Nutrition Tracker add-on — +£6</strong><small>Daily tracker inside your programme.</small></span></label>' +
+      (under18
+        ? '<label class="fv3-parent-confirm"><input type="checkbox" id="resultParentConfirmBox"> ' +
+          '<span><strong>Parent/guardian involved</strong><small>Under 18: a parent or guardian knows about this purchase and agrees to it.</small></span></label>'
+        : '') +
+      '<button type="button" class="btn fv3-cta" id="unlockBtn">Unlock my 6-week build — £17</button>' +
+      '<p class="fv3-checkout-note" id="checkoutNote" aria-live="polite"></p>' +
+      '<p class="fv3-checkout-sub">One-off payment via Stripe · No subscription · Programme emailed after payment</p></section>' +
+      '<section class="fv3-downsell">' +
+      '<button type="button" class="fv3-downsell-link" id="downsellToggle">Not ready yet? Send me the free 7-Day Limiter Fix instead</button>' +
+      '<form id="downsellForm" hidden novalidate>' +
+      '<p class="fv3-downsell-sub">Day 0 lands in your inbox straight away, then one short session a day for 7 days. Retest on day 7.</p>' +
+      '<div class="field"><label for="downsellName">First name</label><input id="downsellName" type="text" autocomplete="given-name" placeholder="Your name"></div>' +
+      '<div class="field"><label for="downsellEmail">Email</label><input id="downsellEmail" type="email" autocomplete="email" placeholder="you@example.com"></div>' +
+      (under18
+        ? '<div class="field"><label for="downsellParentEmail">Parent / guardian email</label><input id="downsellParentEmail" type="email" autocomplete="email" placeholder="parent@example.com">' +
+          '<p class="hint">Under 18 — parent/guardian email, please. The fix is sent there.</p></div>'
+        : '') +
+      '<label class="fv3-addon-row"><input type="checkbox" id="downsellMarketing"> ' +
+      '<span><strong>Training tips after day 7</strong><small>Optional. Your free 7-Day Limiter Fix is included either way.</small></span></label>' +
+      '<button type="submit" class="btn fv3-cta fv3-downsell-cta">Send my free 7-Day Fix</button>' +
+      '<p class="fv3-save-note" id="downsellNote" aria-live="polite"></p>' +
+      '</form></section>' +
       '<section class="fv3-card"><h3>Parent paying?</h3><p>Send them safety, structure, price and guarantee — plain English.</p>' +
       '<div class="share-row"><button type="button" class="btn secondary share-parent-btn">Send to a parent</button>' +
       '<a class="btn secondary whatsapp-parent-btn" target="_blank" rel="noopener" href="https://wa.me/?text=' +
       encodeURIComponent('VERT LAB parent page — my limiter is ' + result + '. Safety, structure, price and guarantee: ' + parentUrl(result)) + '">WhatsApp it</a></div></section>' +
-      '<section class="fv3-price"><p class="fv3-eyebrow">Your other 5 weeks are ready</p>' +
-      '<p class="fv3-price-num" data-offer-price>£17</p>' +
-      '<p class="fv3-price-line" data-offer-line>£17 founding (standard £27) · one-off, no subscription</p>' +
-      '<p><strong>14-day fit guarantee:</strong> if the plan doesn’t fit you, we rebuild it or refund you.</p>' +
-      '<a class="btn fv3-cta" href="/build" data-offer-cta>Build my custom plan — £17</a></section>' +
       '</div>' +
       '<div class="fv3-stickybar"><button type="button" class="fv3-sticky-share share-parent-btn">Send to a parent</button>' +
-      '<a class="fv3-sticky-build" href="/build">Build mine · <span data-offer-price>£17</span></a></div>';
-    document.getElementById('gate').hidden = true;
+      '<button type="button" class="fv3-sticky-build" id="stickyUnlockBtn">Unlock mine · £17</button></div>';
     resultEl.hidden = false;
     document.body.classList.add('fv3-result-on');
     setChrome(1, 'Your result', false);
     if (window.VERTLAB) {
-      // Re-apply offer text to the freshly injected price/CTA nodes.
-      document.dispatchEvent(new CustomEvent('vertlab:offer', { detail: VERTLAB.offer() }));
       document.querySelectorAll('#result [data-offer-price]').forEach(function (el) { el.textContent = VERTLAB.fmt(VERTLAB.offer().basePence); });
-      document.querySelectorAll('#result [data-offer-cta]').forEach(function (el) { el.textContent = 'Build mine — ' + VERTLAB.fmt(VERTLAB.offer().basePence); });
       document.querySelectorAll('#result [data-offer-line]').forEach(function (el) { el.textContent = VERTLAB.offerLine(); });
     }
+    updateUnlockTotals();
+    ['addStrengthBox', 'addNutritionBox'].forEach(function (id) {
+      var box = document.getElementById(id);
+      if (box) box.addEventListener('change', updateUnlockTotals);
+    });
+    ['unlockBtn', 'stickyUnlockBtn'].forEach(function (id) {
+      var btn = document.getElementById(id);
+      if (btn) btn.addEventListener('click', function () { startCheckout(result); });
+    });
+    var toggle = document.getElementById('downsellToggle');
+    var form = document.getElementById('downsellForm');
+    if (toggle && form) toggle.addEventListener('click', function () {
+      form.hidden = !form.hidden;
+      if (!form.hidden) {
+        var nameEl = document.getElementById('checkoutName');
+        var dName = document.getElementById('downsellName');
+        if (nameEl && dName && nameEl.value.trim()) dName.value = nameEl.value.trim();
+        form.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'center' });
+      }
+    });
+    if (form) form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var firstName = document.getElementById('downsellName').value.trim();
+      var email = document.getElementById('downsellEmail').value.trim();
+      var parentEl = document.getElementById('downsellParentEmail');
+      var parentEmail = parentEl ? parentEl.value.trim() : '';
+      var note = document.getElementById('downsellNote');
+      if (!firstName || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        note.textContent = 'Please add your first name and a valid email.';
+        return;
+      }
+      if (under18 && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(parentEmail)) {
+        note.textContent = 'Please add a parent / guardian email (you are under 18).';
+        return;
+      }
+      lead = { firstName: firstName, email: email, parentEmail: parentEmail || null };
+      answers.email = email;
+      VERTLAB.saveQuiz(answers);
+      if (window.VERTLAB) VERTLAB.track('email_capture');
+      note.textContent = 'Sending Day 0 to ' + (parentEmail || email) + '…';
+      saveLead({ firstName: firstName, email: email, parentEmail: parentEmail || null,
+        marketing: document.getElementById('downsellMarketing').checked,
+        answers: answers, result: result, utm: VERTLAB.utm() });
+      var nameEl = document.getElementById('checkoutName');
+      if (nameEl && !nameEl.value.trim()) nameEl.value = firstName;
+    });
     resultEl.querySelectorAll('.share-parent-btn').forEach(function (btn) {
       btn.addEventListener('click', function () {
         if (window.VERTLAB) VERTLAB.track('share_click');
@@ -418,62 +528,10 @@
     scrollTop();
   }
 
-  var UI = window.VERTLAB_UI || {};
-  if (UI.wireValidation) {
-    UI.wireValidation(document.getElementById('firstName'), { required: true, label: 'your first name' });
-    UI.wireValidation(document.getElementById('email'), { required: true, email: true, label: 'your email' });
-    UI.wireValidation(document.getElementById('parentEmail'), { required: true, email: true, label: 'a parent / guardian email' });
-  }
-
-  document.getElementById('gateForm').addEventListener('submit', function (e) {
-    e.preventDefault();
-    var firstName = document.getElementById('firstName').value.trim();
-    var email = document.getElementById('email').value.trim();
-    var parentEmail = document.getElementById('parentEmail').value.trim();
-    var note = document.getElementById('gateNote');
-    var under18 = answers.ageBand === '13-15' || answers.ageBand === '16-17' || answers.ageBand === '16-18';
-    if (UI.validateField) {
-      var okName = UI.validateField(document.getElementById('firstName'), { required: true, label: 'your first name' });
-      var okEmail = UI.validateField(document.getElementById('email'), { required: true, email: true, label: 'your email' });
-      var okParent = !under18 || UI.validateField(document.getElementById('parentEmail'), { required: true, email: true, label: 'a parent / guardian email' });
-      if (!okName || !okEmail || !okParent) {
-        note.textContent = 'Check the highlighted fields above.';
-        var bad = document.querySelector('[aria-invalid="true"]');
-        if (bad) bad.focus();
-        return;
-      }
-    } else {
-      if (!firstName || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { note.textContent = 'Please add your first name and a valid email.'; return; }
-      if (under18 && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(parentEmail)) { note.textContent = 'Please add a parent / guardian email (you are under 18).'; return; }
-    }
-    var payload = { firstName: firstName, email: email, parentEmail: parentEmail || null, marketing: document.getElementById('marketing').checked, answers: answers, result: score(answers), utm: VERTLAB.utm() };
-    answers.email = email; answers.limiter = score(answers);
-    if (window.VERTLAB) { VERTLAB.track('questionnaire_complete'); VERTLAB.track('test_complete'); VERTLAB.track('email_capture'); } VERTLAB.saveQuiz(answers);
-    var doneBtn = UI.buttonProgress ? UI.buttonProgress(document.getElementById('showResultBtn'), 'Building your result…') : null;
-    // Fire-and-forget: show the result immediately, whatever happens.
-    saveLead(payload);
-    showResult(payload);
-    if (doneBtn) doneBtn('Result ready');
-    if (UI.toast) UI.toast('Answers saved — Day 0 on its way');
-  });
-
+  // Bio traffic drops straight into Question 1; everyone else sees the intro.
+  var params = new URLSearchParams(location.search);
+  var fromBio = params.get('start') === '1' || params.get('utm_medium') === 'link_in_bio' ||
+    ['instagram', 'tiktok', 'facebook'].indexOf((params.get('utm_source') || '').toLowerCase()) !== -1;
+  if (fromBio) step = 0;
   render();
-})();
-
-// Abandoned questionnaire: only if email entered and the optional
-// training-tips box ticked (that tick is the marketing consent).
-(function () {
-  var emailEl = document.getElementById('email');
-  var marketingEl = document.getElementById('marketing');
-  var sent = false;
-  function maybeSend() {
-    if (sent || !emailEl || !marketingEl || !marketingEl.checked) return;
-    var email = emailEl.value.trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return;
-    sent = true;
-    fetch('/api/abandoned-questionnaire', { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true,
-      body: JSON.stringify({ email: email, firstName: document.getElementById('firstName').value.trim(), marketing: true, answers: VERTLAB.loadQuiz() }) }).catch(function () {});
-  }
-  if (emailEl) emailEl.addEventListener('blur', maybeSend);
-  if (marketingEl) marketingEl.addEventListener('change', maybeSend);
 })();

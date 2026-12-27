@@ -145,7 +145,10 @@ function buildChanges(inp) {
 }
 
 // ---- Stop rules (tailored to reported pain, plus generic rules) ----
-function stopRules(inp) {
+function stopRules(inp, hasJumps) {
+  if (!hasJumps) {
+    return 'End the set if your form breaks, the load shifts you out of position, or a joint complains. Stop and rest on sharp joint pain, pain that changes how you move, or dizziness.';
+  }
   let specific;
   if (inp.pain === 'Knees') specific = 'End the set if your landing gets loud, your knee moves inward or you lose balance.';
   else if (inp.pain === 'Ankles') specific = 'End the set if your landing gets loud, your ankle rolls or you lose balance.';
@@ -157,43 +160,71 @@ function stopRules(inp) {
 
 // ---- Strength block (equipment-adapted, pain-adapted) ----
 function strengthBlock(inp, week, isDeload, isPeak) {
-  let vol = isDeload ? 2 : isPeak ? 4 : 3;
-  if (inp.limiter === 'Strength' && !isDeload) vol += 1;
+  // Real arc: W1 learn, W2 load up, W3 extra set, W4 deload, W5 heaviest, W6 sharp.
+  let vol = [3, 3, 4, 2, 4, 3][week - 1] || 3;
+  if (inp.limiter === 'Strength' && !isDeload && !isPeak) vol += 1;
   if (inp.ageBand === '13-15') vol = Math.min(vol, 3);
+  const mainVol = Math.min(5, vol + (inp.addStrength && [2, 3, 5].includes(week) ? 1 : 0));
+  const loadCue = week === 2 ? ' Add a little load versus week 1 if reps stay clean.'
+    : week === 3 ? ' Heavier than week 2 — last 2 reps should feel hard.'
+    : week === 5 ? ' Heaviest clean load of the block.'
+    : week === 6 ? ' Heavy and perfect — stop before form grinds.' : '';
   const youthCue = inp.ageBand === '13-15' ? ' Technique first — no maximal lifting.' : '';
   if (inp.pain === 'Back') {
     return [
-      ex('Goblet squat', vol, '8', '2 min', 'Chest tall, knees track over toes.' + youthCue),
+      ex('Goblet squat', mainVol, '8', '2 min', 'Chest tall, knees track over toes.' + youthCue + loadCue),
       ex('Single-leg hip thrust', vol, '8 each leg', '90 sec', 'Squeeze glutes at the top, ribs down, no arching your back.'),
       ex('Split squat', vol, '8 each leg', '90 sec', 'Lower for 3 seconds, front knee over toes.'),
       ex('Dead bug', 3, '12 total', '45 sec', 'Ribs down, lower back flat.'),
+      ex('Single-leg calf raise', 3, '12 each leg', '45 sec', 'Full stretch at the bottom, pause at the top.'),
+      ex('Side plank', 2, '30 sec each side', '45 sec', 'Hips stacked, ribs down, breathe.'),
     ];
   }
   if (inp.equipment === 'Full gym') {
     return [
-      ex('Back squat', vol, isPeak ? '3' : '5', '2–3 min', 'Chest tall, knees track over toes, full depth you control.' + youthCue),
+      ex('Back squat', mainVol, isPeak ? '3' : week === 5 ? '4' : '5', '2–3 min', 'Chest tall, knees track over toes, full depth you control.' + youthCue + loadCue),
       ex('Romanian deadlift', vol, '6', '2 min', 'Hips back, flat back, feel the hamstrings load.'),
       ex('Hip thrust', vol, '8', '90 sec', 'Squeeze glutes hard at the top, ribs down.'),
+      ex('Single-leg calf raise', 3, '12 each leg', '45 sec', 'Full stretch at the bottom, pause at the top.'),
+      ex('Dead bug', 3, '12 total', '45 sec', 'Ribs down, lower back flat.'),
     ];
   }
   if (inp.equipment === 'Dumbbells') {
     return [
-      ex('Goblet squat', vol, '8', '2 min', 'Elbows inside knees, chest tall.' + youthCue),
+      ex('Goblet squat', mainVol, week === 5 ? '6' : '8', '2 min', 'Elbows inside knees, chest tall.' + youthCue + loadCue),
       ex('Dumbbell Romanian deadlift', vol, '8', '2 min', 'Hips back, dumbbells close to shins.'),
       ex('Split squat', vol, '8 each leg', '90 sec', 'Lower for 3 seconds, front knee over toes.'),
+      ex('Single-leg calf raise', 3, '12 each leg', '45 sec', 'Full stretch at the bottom, pause at the top.'),
+      ex('Dead bug', 3, '12 total', '45 sec', 'Ribs down, lower back flat.'),
     ];
   }
   return [
-    ex('Split squat', vol, '8 each leg', '90 sec', 'Lower for 3 seconds, front knee over toes.'),
+    ex('Split squat', mainVol, week === 5 ? '10 each leg' : '8 each leg', '90 sec', 'Lower for 3 seconds, front knee over toes.' + loadCue),
     ex('Single-leg hip thrust', vol, '8 each leg', '90 sec', 'Squeeze glutes at the top, no arching your back.'),
     ex('Nordic curl (assisted)', vol, '5', '2 min', 'Lower slowly, use hands to push back up. Only as far as you control.'),
+    ex('Single-leg calf raise', 3, '12 each leg', '45 sec', 'Full stretch at the bottom, pause at the top.'),
+    ex('Dead bug', 3, '12 total', '45 sec', 'Ribs down, lower back flat.'),
   ];
 }
 
 // ---- Jump block ----
 // Pain programmes NEVER contain a drop jump or maximal reactive jump.
 // The step-down and stick is the swapped-in exercise (changed: true).
-function jumpBlock(inp, week, isDeload, isPeak) {
+function progressJump(blocks, week, isDeload, isPeak) {
+  if (isDeload) return blocks;
+  return blocks.map(function (b, i) {
+    if (b.contacts === '-') return b;
+    let sets = b.sets, reps = parseInt(b.reps, 10), name = b.name, cue = b.cue;
+    if (week === 1 && i === 0) sets = Math.max(2, sets - 1);
+    if (week === 2 && b.l) reps += 2;
+    if (week === 3 && i === 0) sets += 1;
+    if (week === 5 && i < 2) sets += 1;
+    if (week === 5 && name.indexOf('Drop jump (30 cm') === 0) { name = 'Drop jump (40 cm box)'; cue = 'Higher box than week 3. Step off, land, rebound fast. Landings must stay quiet.'; }
+    if (isPeak) { sets = Math.max(2, sets - 1); reps = Math.max(2, reps - 1); }
+    return jumpEx(name, sets, reps, b.rest, b.h ? 'H' : 'L', cue, b.changed);
+  });
+}
+function jumpBlockRaw(inp, week, isDeload, isPeak) {
   const limiter = inp.limiter || 'Power';
   const pain = inp.pain;
   const hasPain = pain !== 'No' || limiter === 'Recovery';
@@ -253,6 +284,10 @@ function jumpBlock(inp, week, isDeload, isPeak) {
   return list;
 }
 
+function jumpBlock(inp, week, isDeload, isPeak) {
+  return progressJump(jumpBlockRaw(inp, week, isDeload, isPeak), week, isDeload, isPeak);
+}
+
 const WARMUP = [
   '5 min easy movement (jog / skip / bike)',
   'Leg swings 10 each way, hip circles 10 each way',
@@ -281,7 +316,7 @@ export function generateProgramme(rawInputs) {
   const inp = normaliseInputs(rawInputs);
   const limiter = inp.limiter || 'Power';
   const changes = buildChanges(inp);
-  const rules = stopRules(inp);
+  const rules = stopRules(inp, true); // per-session below
   const isYouth = inp.ageBand === '13-15';
   const weeks = [];
   for (let w = 1; w <= 6; w++) {
@@ -306,21 +341,18 @@ export function generateProgramme(rawInputs) {
           ? [jumpEx('Step-down and stick (20 cm box)', 3, 4, '90 sec', 'H', 'Step off, land quietly, hold 2 s. No rebound.', true), jumpEx('Landing practice (low step)', 3, 3, '60 sec', 'L', 'Land soft, hold 2 seconds.')]
           : [jumpEx('Rapid taps', 3, 5, '60 sec', 'L', 'Hands high.'), jumpEx('Double jumps', 3, 2, '60–90 sec', 'H', 'No deep dip.')];
       }
-      if (isDeload) {
-        blocks = blocks.map(function (b) {
-          if (b.contacts === '-') return { ...b, sets: Math.max(2, b.sets - 1) };
-          return jumpEx(b.name, Math.max(2, b.sets - 1), parseInt(b.reps, 10), b.rest, b.h ? 'H' : 'L', b.cue, b.changed);
-        });
-      }
       const totalH = blocks.reduce(function (s, b) { return s + (b.h || 0); }, 0);
       const totalL = blocks.reduce(function (s, b) { return s + (b.l || 0); }, 0);
       sessions.push({
         day: i + 1, title, minutes: isDeload ? '30 min' : '30-50 min', blocks,
-        totalH, totalL, stopRules: rules,
+        totalH, totalL, stopRules: stopRules(inp, blocks.some(function (b) { return b.contacts !== '-'; })),
         log: { date: '', load: '', quality: '', notes: '', done: false },
       });
     });
-    weeks.push({ week: w, title: WEEK_META[w - 1].title, focus: WEEK_META[w - 1].focus, changes, sessions });
+    let focus = WEEK_META[w - 1].focus;
+    if ((inp.pain !== 'No' || limiter === 'Recovery') && w === 3) focus = 'Controlled landings, slightly more volume. No rebounding yet — reacting comes back only after 7 pain-free days.';
+    if ((inp.pain !== 'No' || limiter === 'Recovery') && w === 5) focus = 'Build back up carefully. More controlled landing volume, still no rebounding while pain is in the picture.';
+    weeks.push({ week: w, title: WEEK_META[w - 1].title, focus, changes, sessions });
   }
 
   const cover = {
@@ -349,6 +381,17 @@ ${inp.standingReachCm && inp.jumpReachCm && inp.jumpReachCm > inp.standingReachC
 <p class="prog-disclaimer">Training information only, not medical advice. Individual results vary and are not guaranteed.</p>
 <p class="prog-footer">VERT LAB | BUILT TO ELEVATE.</p>
 </div>
+<div class="prog-baseline" id="baselineBox">
+<h3>Day 1 baseline vs Week 6 retest</h3>
+<p>Same wall, same shoes, same method. Standing reach, then jump reach — your vertical is the difference.</p>
+<div class="baseline-grid">
+<label>Baseline standing reach (cm)<input type="number" inputmode="numeric" data-baseline="baseStanding" value="${inp.standingReachCm || ''}"></label>
+<label>Baseline jump reach (cm)<input type="number" inputmode="numeric" data-baseline="baseJump" value="${inp.jumpReachCm || ''}"></label>
+<label>Week 6 standing reach (cm)<input type="number" inputmode="numeric" data-baseline="retestStanding"></label>
+<label>Week 6 jump reach (cm)<input type="number" inputmode="numeric" data-baseline="retestJump"></label>
+</div>
+<p class="baseline-result" id="baselineResult">Fill in Day 1, then come back in Week 6.</p>
+</div>
 <p><strong>Warm-up (every session):</strong></p><ul>${WARMUP.map(function (s) { return `<li>${escapeHtml(s)}</li>`; }).join('')}</ul>
 <p><strong>Landing cues (every jump):</strong> land soft, knees track over toes, hips back, hold the landing for a beat. Never jump through pain.${isYouth ? ' Under-16s: keep loads moderate and technique first — no maximal lifting.' : ''}</p>
 <p>${escapeHtml(recoveryNote)}</p>`;
@@ -356,14 +399,13 @@ ${inp.standingReachCm && inp.jumpReachCm && inp.jumpReachCm > inp.standingReachC
     html += `<section class="prog-week">
 <h2>WEEK ${wk.week} OF 6 | ${escapeHtml(wk.title)}</h2>
 <p><strong>This week:</strong> ${escapeHtml(wk.focus)}</p>
-<div class="prog-changes"><h3>WHAT WE CHANGED FOR YOU</h3><ul>${wk.changes.map(function (c) { return `<li><strong>${escapeHtml(c.title)}</strong> ${escapeHtml(c.detail)}</li>`; }).join('')}</ul></div>`;
+${wk.week === 1 ? `<div class="prog-changes"><h3>WHAT WE CHANGED FOR YOU</h3><ul>${wk.changes.map(function (c) { return `<li><strong>${escapeHtml(c.title)}</strong> ${escapeHtml(c.detail)}</li>`; }).join('')}</ul></div>` : ''}`;
     wk.sessions.forEach(function (s) {
       html += `<div class="prog-session" data-week="${wk.week}" data-session="${s.day}">
 <h3>Week ${wk.week}, Session ${s.day}: ${escapeHtml(s.title)}</h3>
-<h4>SESSION ${s.day}: ${escapeHtml(s.title.toUpperCase())}</h4>
 <table><tr><th>Exercise</th><th>Sets x reps</th><th>Rest</th><th>Contacts</th><th>Coaching focus</th></tr>`;
       s.blocks.forEach(function (b) {
-        html += `<tr${b.changed ? ' class="changed"' : ''}><td>${escapeHtml(b.name)}</td><td>${b.sets} x ${escapeHtml(String(b.reps))}</td><td>${escapeHtml(b.rest)}</td><td>${escapeHtml(b.contacts)}</td><td>${escapeHtml(b.cue)}</td></tr>`;
+        html += `<tr${b.changed ? ' class="changed"' : ''}><td>${escapeHtml(b.name)}</td><td>${b.sets} x ${escapeHtml(String(b.reps))}</td><td>${escapeHtml(b.rest)}</td><td${b.contacts === '-' ? ' class="contacts-none"' : ''}>${escapeHtml(b.contacts)}</td><td>${escapeHtml(b.cue)}</td></tr>`;
       });
       html += `</table>
 <p>Session total: ${s.totalH} H + ${s.totalL} L (H = high-intensity, L = low-intensity) | Highlighted row = changed for you</p>
@@ -374,11 +416,14 @@ ${inp.standingReachCm && inp.jumpReachCm && inp.jumpReachCm > inp.standingReachC
     html += `<p class="prog-footer">VERT LAB | BUILT TO ELEVATE. Prepared for ${escapeHtml(inp.name)} | Page ${wi + 2}</p></section>`;
   });
   if (inp.addStrength) {
-    html += `<section class="prog-week"><h2>STRENGTH ADD-ON</h2><p>Extra strength sessions are already built into your week (Session D and the strength blocks above). Each week add one set to your main strength lift versus the week before, except deload week 4 where you cut back.</p></section>`;
+    html += `<section class="prog-week"><h2>STRENGTH ADD-ON</h2><p>${inp.days >= 4 ? 'Your extra strength session is built into every week as Session 4, on top of the strength blocks in your jump sessions.' : 'On a ' + inp.days + '-day week there is no separate extra session — the add-on is the extra set progression on your main strength lift in every strength session.'} The extra set is already included in the printed sets for your main strength lift in Weeks 2, 3 and 5 — add a little load versus the week before if reps stay clean, except deload week 4 where you cut back.</p></section>`;
   }
   if (inp.addNutrition) {
-    html += `<section class="prog-week"><h2>NUTRITION TRACKER</h2><p>Each day, tick off: protein at every meal · a palm of protein at lunch and dinner · water (aim for 6–8 glasses) · a fruit or vegetable at every meal · sleep 8+ hours. Score yourself out of 5 each day and look for the pattern across the week — consistency beats perfection.</p>
-<table><tr><th>Day</th><th>Protein at every meal</th><th>Water</th><th>Fruit / veg</th><th>Sleep 8h+</th><th>Score /5</th></tr>${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(function (d) { return `<tr><td>${d}</td><td>☐</td><td>☐</td><td>☐</td><td>☐</td><td></td></tr>`; }).join('')}</table></section>`;
+    html += `<section class="prog-week prog-nutrition"><h2>NUTRITION TRACKER</h2>
+<p><strong>Protein target:</strong> roughly 1.6–2.2 g per kg of bodyweight per day (70 kg athlete ≈ 110–155 g). No scales? A palm-sized portion of protein at every meal plus a protein snack gets most hoopers there.</p>
+<p><strong>Cheap UK session meals:</strong> eggs on toast + a pint of milk after training · tuna pasta with frozen peas · chicken thighs, rice and frozen veg (batch it Sunday) · Greek yoghurt + banana before a session.</p>
+<p>Tick each day: protein at every meal · protein target hit · water 6–8 glasses · fruit/veg at every meal · sleep 8+ hours. Five boxes, score out of 5. Ticks save on this device.</p>
+<table><tr><th>Day</th><th>Protein every meal</th><th>Protein target</th><th>Water</th><th>Fruit / veg</th><th>Sleep 8h+</th><th>Score /5</th></tr>${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(function (d) { return `<tr><td>${d}</td>${['protein', 'target', 'water', 'fruitveg', 'sleep'].map(function (k) { return `<td><input type="checkbox" class="nut-check" data-day="${d}" data-item="${k}" aria-label="${d} ${k}"></td>`; }).join('')}<td class="nut-score" data-day="${d}">0/5</td></tr>`; }).join('')}</table></section>`;
   }
   html += `<p class="prog-disclaimer">Training information only, not medical advice. Share this plan with your doctor or physiotherapist before starting if you have an injury. VERT LAB | BUILT TO ELEVATE. Prepared for ${escapeHtml(inp.name)}</p>
 <script type="application/json" id="vertlab-programme-data">${JSON.stringify({ weeks: weeks.map(function (wk) { return { week: wk.week, title: wk.title, focus: wk.focus, sessions: wk.sessions.map(function (s) { return { day: s.day, title: s.title }; }) }; }) }).replace(/</g, '\\u003c')}</script>
@@ -387,7 +432,7 @@ ${inp.standingReachCm && inp.jumpReachCm && inp.jumpReachCm > inp.standingReachC
   // ---- Plain text (for email) ----
   let text = `VERT LAB — BUILT TO ELEVATE.\nVERTICAL JUMP SYSTEM\n6-week strength and plyometric programme for basketball\n\nPREPARED FOR ${inp.name.toUpperCase()}\n${inp.days} sessions a week | 30-50 min | Built from your answers | ${formatDate(inp.date)}\n\nTraining information only, not medical advice. Individual results vary and are not guaranteed.\n\n${summary}\n\n${recoveryNote}\n\nWARM-UP (every session):\n${WARMUP.map(function (s) { return '- ' + s; }).join('\n')}\n`;
   weeks.forEach(function (wk) {
-    text += `\nWEEK ${wk.week} OF 6 | ${wk.title}\nThis week: ${wk.focus}\n\nWHAT WE CHANGED FOR YOU\n${wk.changes.map(function (c) { return '- ' + c.title + ' — ' + c.detail; }).join('\n')}\n`;
+    text += `\nWEEK ${wk.week} OF 6 | ${wk.title}\nThis week: ${wk.focus}\n` + (wk.week === 1 ? `\nWHAT WE CHANGED FOR YOU\n${wk.changes.map(function (c) { return '- ' + c.title + ' — ' + c.detail; }).join('\n')}\n` : '');
     wk.sessions.forEach(function (s) {
       text += `\n  Week ${wk.week}, Session ${s.day}: ${s.title} (${s.minutes})\n`;
       s.blocks.forEach(function (b) { text += `    - ${b.name}${b.changed ? ' [changed for you]' : ''}: ${b.sets} x ${b.reps}, rest ${b.rest}, contacts ${b.contacts}. ${b.cue}\n`; });
@@ -395,7 +440,7 @@ ${inp.standingReachCm && inp.jumpReachCm && inp.jumpReachCm > inp.standingReachC
     });
     text += `\nVERT LAB | BUILT TO ELEVATE. Prepared for ${inp.name} | Page ${wk.week + 1}\n`;
   });
-  if (inp.addNutrition) text += '\nNUTRITION TRACKER: each day tick protein at every meal, water, fruit/veg, sleep 8h+. Score /5 per day.\n';
+  if (inp.addNutrition) text += '\nNUTRITION TRACKER: protein target 1.6-2.2g/kg/day. Each day tick protein at every meal, protein target hit, water, fruit/veg, sleep 8h+. Score /5 per day. Cheap session meals: eggs on toast + milk; tuna pasta + frozen peas; chicken thighs, rice, frozen veg; Greek yoghurt + banana.\n';
   text += '\nVERT LAB — vertlab.co.uk. Training information only, not medical advice.\n';
 
   return { title: 'VERT LAB 6-Week Programme', inputs: inp, summary, html, text, weeks, changes, cover };
@@ -432,9 +477,12 @@ export function generateTaster(rawInputs) {
   const session = programme.weeks[0].sessions[0];
   const changes = programme.changes;
   const rows = session.blocks.map(function (b) {
-    return `<tr${b.changed ? ' style="background:#ecfccb"' : ''}><td>${escapeHtml(b.name)}</td><td>${b.sets} x ${escapeHtml(String(b.reps))}</td><td>${escapeHtml(b.rest)}</td><td>${escapeHtml(b.contacts)}</td><td>${escapeHtml(b.cue)}</td></tr>`;
+    return `<div style="background:${b.changed ? '#1a2b0d' : '#10140f'};border:1px solid ${b.changed ? '#4d7c0f' : '#263326'};border-radius:16px;padding:16px 18px;margin:10px 0">
+<p style="margin:0 0 4px;font-size:17px;font-weight:800;color:#f5f7f2">${escapeHtml(b.name)}${b.changed ? ' <span style="color:#a3e635;font-size:12px;letter-spacing:.08em">CHANGED FOR YOU</span>' : ''}</p>
+<p style="margin:0 0 6px;color:#d9f99d;font-weight:700">${b.sets} x ${escapeHtml(String(b.reps))} &middot; Rest ${escapeHtml(b.rest)}${b.contacts !== '-' ? ' &middot; ' + escapeHtml(b.contacts) + ' contacts' : ''}</p>
+<p style="margin:0;color:#c9d6c0">${escapeHtml(b.cue)}</p></div>`;
   }).join('');
-  const html = `<div style="background:#050705;color:#f5f7f2;border-radius:24px;border:1px solid #263326;padding:36px 32px;font-family:Arial,Helvetica,sans-serif;line-height:1.65;max-width:640px;margin:0 auto">
+  const html = `<div style="background:#050705;color:#f5f7f2;border-radius:24px;border:1px solid #263326;padding:30px 22px;font-family:Arial,Helvetica,sans-serif;line-height:1.65;max-width:640px;margin:0 auto">
 <p style="color:#a3e635;font-weight:900;letter-spacing:.12em;margin:0">VERT LAB</p>
 <p style="color:#a3e635;font-weight:800;letter-spacing:.18em;margin:4px 0 18px">BUILT TO ELEVATE.</p>
 <h1 style="margin:0 0 8px;font-size:32px">Your free taster session</h1>
@@ -449,7 +497,7 @@ export function generateTaster(rawInputs) {
 </div>
 <h2>Week 1, Session 1: ${escapeHtml(session.title)}</h2>
 <p><strong>Warm-up:</strong> ${WARMUP.map(escapeHtml).join(' · ')}</p>
-<table style="width:100%;border-collapse:collapse;background:#fff;color:#111"><tr><th>Exercise</th><th>Sets x reps</th><th>Rest</th><th>Contacts</th><th>Coaching focus</th></tr>${rows}</table>
+${rows}
 <p>Session total: ${session.totalH} H + ${session.totalL} L contacts.</p>
 <div style="background:#10140f;border:1px solid #365314;border-radius:18px;padding:20px;margin:18px 0">
 <h3 style="color:#a3e635;margin:0 0 6px">STOP RULES</h3><p style="margin:0">${escapeHtml(session.stopRules)}</p>
@@ -472,7 +520,7 @@ export function generateTaster(rawInputs) {
     '',
     'Week 1, Session 1: ' + session.title,
     'Warm-up: ' + WARMUP.join('; '),
-    ...session.blocks.map(function (b) { return '- ' + b.name + ': ' + b.sets + ' x ' + b.reps + ', rest ' + b.rest + ', contacts ' + b.contacts + '. ' + b.cue; }),
+    ...session.blocks.map(function (b) { return '- ' + b.name + ': ' + b.sets + ' x ' + b.reps + ', rest ' + b.rest + (b.contacts !== '-' ? ', contacts ' + b.contacts : '') + '. ' + b.cue; }),
     'Session total: ' + session.totalH + ' H + ' + session.totalL + ' L contacts.',
     '',
     'STOP RULES: ' + session.stopRules,
@@ -484,7 +532,7 @@ export function generateTaster(rawInputs) {
 }
 
 export function foundingBonusHtml(name) {
-  return `<div style="background:#050705;color:#f5f7f2;border-radius:24px;border:1px solid #263326;padding:30px 32px;font-family:Arial,Helvetica,sans-serif;line-height:1.65;max-width:640px;margin:20px auto 0">
+  return `<div style="background:#050705;color:#f5f7f2;border-radius:24px;border:1px solid #263326;padding:28px 22px;font-family:Arial,Helvetica,sans-serif;line-height:1.65;max-width:640px;margin:20px auto 0">
 <p style="color:#a3e635;font-weight:900;letter-spacing:.12em">FOUNDING ATHLETE BONUS</p>
 <h2>Starter Guide + one-page warm-up</h2>
 <p>Prepared for ${escapeHtml(name)}. Use this before every VERT LAB session.</p>
