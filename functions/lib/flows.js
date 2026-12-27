@@ -90,7 +90,7 @@ export function limiterFixMessages(env, lead, buildUrl, tasterUrl) {
   const name = lead.firstName || 'Player';
   const limiter = LIMITER_FIX_DAYS[lead.result] ? lead.result : 'Power';
   const days = LIMITER_FIX_DAYS[limiter];
-  const price = 'Founding athlete price is £17 for the first 20 paid buyers, then £27. 14-day fit guarantee: rebuild or refund if it does not fit you.';
+  const price = 'Launch price is £19 for the first 20 paid buyers, then £27. 14-day fit guarantee: rebuild or refund if it does not fit you.';
   const m = lead.measurements;
   const measureLine = m ? 'Your starting vertical: ' + m.verticalCm + 'cm. Gap to the rim: ' + (m.rimGapCm > 0 ? m.rimGapCm + 'cm' : 'already at rim height') + '. Day 7 we measure again, same way.' : 'No measurements yet? Mark standing reach and jump reach on a wall today so day 7 means something.';
   return days.map(function (d, i) {
@@ -108,12 +108,12 @@ export function limiterFixMessages(env, lead, buildUrl, tasterUrl) {
 export function tasterMessages(env, lead, buildUrl, tasterUrl) {
   const name = lead.firstName || 'Player';
   const limiter = lead.result || 'Power';
-  const price = 'Founding athlete price is £17 for the first 20 paid buyers, then £27. 14-day fit guarantee: rebuild or refund if it does not fit you.';
+  const price = 'Launch price is £19 for the first 20 paid buyers, then £27. 14-day fit guarantee: rebuild or refund if it does not fit you.';
   const msgs = [
     [1, 'Did your taster session land, ' + name + '?', ['Hi ' + name + ',', 'Your limiter is ' + limiter + '. Your free taster session is Week 1, Session 1 from your custom build.', segmentLine(lead), 'Do the session. Land soft. Tell yourself honestly: did it fit your equipment, schedule and body?'], 'Your other 5 weeks are ready', buildUrl],
     [24, 'Your limiter is ' + limiter + '. Train that.', ['Hi ' + name + ',', 'Most players copy generic jump workouts. Then wonder why nothing moves.', 'Your answers point to ' + limiter + '. Six weeks built around that limiter beats random plyos.', price], 'Build my custom plan', buildUrl],
     [72, 'What we changed for you', ['Hi ' + name + ',', segmentLine(lead), 'Your full plan shows every change in a WHAT WE CHANGED FOR YOU box. No mystery PDF. No guaranteed inches. Just precise work, progressed week by week.'], 'See my custom build', buildUrl],
-    [120, 'Founding price check', ['Hi ' + name + ',', price, 'First 20 paid buyers also get the Starter Guide and one-page warm-up. When the cap fills, price moves to £27.'], 'Claim founding price', buildUrl],
+    [120, 'Launch price check', ['Hi ' + name + ',', price, 'First 20 paid buyers also get the Starter Guide and one-page warm-up. When the cap fills, price moves to £27.'], 'Claim launch price', buildUrl],
     [168, 'Strength, power, mechanics, recovery', ['Hi ' + name + ',', 'Four limiters. Four different fixes. Strength needs progressive single-leg work. Power needs fast contacts with full recovery. Mechanics needs approach and arm swing. Recovery needs pain-free loading first.', 'Your limiter: ' + limiter + '. Train that first.'], 'Train my limiter', buildUrl],
     [216, 'The landing test', ['Hi ' + name + ',', 'Film three jumps from the side. Land soft. Knees track over toes. Hold one second.', 'Loud, collapsing landings waste height and load joints. Quiet landings are your quality check.'], 'Get the full six weeks', buildUrl],
     [264, 'No gym? No problem.', ['Hi ' + name + ',', 'Equipment changes exercise selection, not the goal. None, dumbbells or full gym — your build adapts.', segmentLine(lead)], 'Build around my equipment', buildUrl],
@@ -121,7 +121,7 @@ export function tasterMessages(env, lead, buildUrl, tasterUrl) {
     [432, 'Retest honestly', ['Hi ' + name + ',', 'Same wall. Same shoes. Same warm-up. Standing reach, then jump reach.', 'Real numbers only. That is how you know the work worked.'], 'Build and retest', buildUrl],
     [528, 'Still copying generic workouts?', ['Hi ' + name + ',', 'Stop copying generic jump workouts. Get a custom build.', price], 'Get my custom build', buildUrl],
     [624, 'Your bounce rebuilt', ['Hi ' + name + ',', 'Get bouncy. Earn your air. Six weeks, 2–5 sessions a week, 30–50 minutes.', 'Free taster done. Other five weeks ready when you are.'], 'Your other 5 weeks are ready', buildUrl],
-    [720, 'Last founding check-in', ['Hi ' + name + ',', 'Checking in once more. If jumping higher still matters, your custom build is ready.', price, 'If not, no pressure. Keep landing soft.'], 'Build my custom plan', buildUrl],
+    [720, 'Last launch check-in', ['Hi ' + name + ',', 'Checking in once more. If jumping higher still matters, your custom build is ready.', price, 'If not, no pressure. Keep landing soft.'], 'Build my custom plan', buildUrl],
   ];
   return msgs.map(function (m) {
     return { delayHours: m[0], kind: 'taster_followup', message: wrap(env, lead, m[1], m[2], m[3], m[4]) };
@@ -130,7 +130,7 @@ export function tasterMessages(env, lead, buildUrl, tasterUrl) {
 export function abandonedCheckoutMessages(env, lead, buildUrl) {
   const name = lead.firstName || 'Player';
   return [
-    { delayHours: 1, kind: 'abandoned_checkout', message: wrap(env, lead, 'Your custom build is still ready', ['Hi ' + name + ',', 'You started checkout but did not finish. Your other five weeks are still ready.', 'Founding price is £17 for the first 20 paid buyers, then £27. 14-day rebuild-or-refund fit guarantee.'], 'Finish my custom build', buildUrl) },
+    { delayHours: 1, kind: 'abandoned_checkout', message: wrap(env, lead, 'Your custom build is still ready', ['Hi ' + name + ',', 'You started checkout but did not finish. Your other five weeks are still ready.', 'Launch price is £19 for the first 20 paid buyers, then £27. 14-day rebuild-or-refund fit guarantee.'], 'Finish my custom build', buildUrl) },
     { delayHours: 24, kind: 'abandoned_checkout', message: wrap(env, lead, 'Stop copying generic jump workouts', ['Hi ' + name + ',', segmentLine(lead), 'One-off payment. No subscription. No guaranteed inches.'], 'Build my custom plan', buildUrl) },
   ];
 }
@@ -179,5 +179,5 @@ export async function cancelLeadSchedule(env, lead, kinds) {
 }
 export async function foundingLine(env) {
   const offer = await getOffer(env).catch(() => null);
-  return offer && offer.founding ? 'Founding athlete price: £17 one-off.' : 'Full custom build: £27 one-off.';
+  return offer && offer.founding ? 'Launch price: £19 one-off.' : 'Full custom build: £27 one-off.';
 }

@@ -15,7 +15,7 @@
   var KEY = 'vertlab_quiz';
   var UTM_KEY = 'vertlab_utm';
   var CONSENT_KEY = 'vertlab_ad_consent';
-  var offer = { founding: true, basePence: 1700, standardPence: 2700, remaining: null, cap: 20 };
+  var offer = { founding: true, basePence: 1900, standardPence: 2700, remaining: null, cap: 20 };
   function captureUtm() {
     var params = new URLSearchParams(location.search);
     var utm = {};
@@ -34,9 +34,9 @@
   function fmt(pence) { return pence % 100 === 0 ? '£' + (pence / 100) : '£' + (pence / 100).toFixed(2); }
   function offerLine() {
     if (!offer.founding) return fmt(offer.standardPence) + ' one-off. No subscription.';
-    var line = fmt(offer.basePence) + ' founding (standard ' + fmt(offer.standardPence) + ')';
+    var line = fmt(offer.basePence) + ' launch (standard ' + fmt(offer.standardPence) + ')';
     if (offer.remaining !== null && offer.remaining !== undefined && offer.cap) {
-      line += ' · ' + offer.remaining + ' of ' + offer.cap + ' founding spots left';
+      line += ' · ' + offer.remaining + ' of ' + offer.cap + ' launch spots left';
     }
     return line + ' · one-off, no subscription';
   }
@@ -138,7 +138,7 @@
     utm: function () { return utm; },
     offer: function () { return offer; },
     offerLine: offerLine,
-    prices: { base: 1700, standard: 2700, strength: 1200, nutrition: 600 },
+    prices: { base: 1900, standard: 2700, strength: 1200, nutrition: 600 },
     totalPence: function (addStrength, addNutrition) { return offer.basePence + (addStrength ? 1200 : 0) + (addNutrition ? 600 : 0); },
     fmt: fmt,
     track: function (type, data) {

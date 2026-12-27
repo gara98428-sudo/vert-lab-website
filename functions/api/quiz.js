@@ -46,7 +46,7 @@ export async function onRequestPost(context) {
   const tasterUrl = siteUrl + '/taster?data=' + encodeInputs(inputs);
   const offer = await getOffer(env).catch(() => null);
   const priceLine = offer && offer.founding
-    ? 'Founding athlete price: £17 for the first 20 paid buyers (' + offer.remaining + ' left), then £27.'
+    ? 'Launch price: £19 for the first 20 paid buyers (' + offer.remaining + ' left), then £27.'
     : 'Full six-week custom build: £27 one-off.';
   let lead = await getLead(env, email.toLowerCase());
   if (lead && lead.status === 'unsubscribed' && body.marketing !== true) {

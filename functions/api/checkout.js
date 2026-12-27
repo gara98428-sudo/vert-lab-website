@@ -1,7 +1,7 @@
 // POST /api/checkout — create a Stripe Checkout Session.
 // The total is calculated SERVER-SIDE from the add-ons — the client total
 // is display only and is never trusted. Prices are fixed here (single
-// source of truth): £17 founding base for the first 20 paid buyers, then
+// source of truth): £19 launch base for the first 20 paid buyers, then
 // £27 standard, +£12 Strength, +£6 Nutrition Tracker.
 import { normaliseInputs } from '../lib/programme.js';
 import { getOffer } from '../lib/offer.js';
@@ -30,7 +30,7 @@ export async function onRequestPost(context) {
 
   const offer = await getOffer(env);
   if (!offer.ok) {
-    return Response.json({ ok: false, error: 'Checkout could not verify the founding price. Please try again.' }, { status: 502 });
+    return Response.json({ ok: false, error: 'Checkout could not verify the launch price. Please try again.' }, { status: 502 });
   }
   const total = offer.basePence + (inp.addStrength ? STRENGTH_PENCE : 0) + (inp.addNutrition ? NUTRITION_PENCE : 0);
   const siteUrl = (env.SITE_URL || 'https://vertlab.co.uk').replace(/\/$/, '');
@@ -50,7 +50,7 @@ export async function onRequestPost(context) {
     landing: inp.landing, schedule: inp.schedule, goal: inp.goal,
     goals: inp.goals.slice(0, 400),
     add_strength: inp.addStrength ? '1' : '0', add_nutrition: inp.addNutrition ? '1' : '0',
-    offer: offer.founding ? 'founding17' : 'standard27',
+    offer: offer.founding ? 'launch19' : 'standard27',
     founding_remaining_before: String(offer.remaining),
     lead_email: String(body.leadEmail || '').slice(0, 120),
     utm_source: String((body.utm && body.utm.utm_source) || '').slice(0, 80),
@@ -68,7 +68,7 @@ export async function onRequestPost(context) {
   params.set('success_url', siteUrl + '/success.html?session_id={CHECKOUT_SESSION_ID}');
   params.set('cancel_url', siteUrl + '/build.html');
   params.set('line_items[0][price_data][currency]', 'gbp');
-  params.set('line_items[0][price_data][product_data][name]', 'VERT LAB 6-Week Custom Build' + (offer.founding ? ' — Founding Athlete' : '') + (inp.addStrength ? ' + Strength add-on' : '') + (inp.addNutrition ? ' + Nutrition Tracker' : ''));
+  params.set('line_items[0][price_data][product_data][name]', 'VERT LAB 6-Week Custom Build' + (offer.founding ? ' — Launch' : '') + (inp.addStrength ? ' + Strength add-on' : '') + (inp.addNutrition ? ' + Nutrition Tracker' : ''));
   params.set('line_items[0][price_data][unit_amount]', String(total));
   params.set('line_items[0][quantity]', '1');
   params.set('payment_intent_data[description]', 'VERT LAB 6-week programme for ' + inp.name);

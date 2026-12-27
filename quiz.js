@@ -2,7 +2,7 @@
 // CRITICAL DESIGN DECISION (fixes the old Lovable bug):
 // FLIPPED FUNNEL (27 Dec 2026, his direction): 8 taps, NO email gate.
 // The result page IS the checkout page — diagnosis, live 6-week preview
-// (Week 1 Day 1 unlocked), add-ons and the £17 unlock posting straight to
+// (Week 1 Day 1 unlocked), add-ons and the £19 unlock posting straight to
 // /api/checkout. The free 7-Day Fix is the downsell underneath: only
 // then is an email captured (POST /api/quiz, best-effort, one retry).
 // /build stays for direct/parent traffic. Under-18s tick parent/guardian
@@ -164,7 +164,7 @@
       '<div class="fv3-limiters fv3-anim" aria-hidden="true"><span>Strength</span><span>Power</span><span>Mechanics</span><span>Recovery</span></div>' +
       '<button type="button" class="btn fv3-cta fv3-anim" id="startBtn">Start free test</button>' +
       '<p class="fv3-trust fv3-anim">No payment for the test · No gym needed · Ages 13+</p>' +
-      '<p class="fv3-trust-price fv3-anim">Want the full 6-week build after? <strong><span data-offer-price>£17</span> one-off · No subscription</strong></p>' +
+      '<p class="fv3-trust-price fv3-anim">Want the full 6-week build after? <strong><span data-offer-price>£19</span> one-off · No subscription</strong></p>' +
       '</div>';
     animateStage();
     document.getElementById('startBtn').addEventListener('click', function () {
@@ -179,7 +179,7 @@
     setChrome((step + 1) / TOTAL, (step + 1) + ' / ' + TOTAL, true);
     var html = '<div class="fv3-q"><p class="fv3-eyebrow fv3-anim">Question ' + (step + 1) + ' of ' + QUESTIONS.length + '</p>' +
       '<h2 class="fv3-anim">' + q.q + '</h2><p class="fv3-sub fv3-anim">' + q.hint + '</p>' +
-      (step === 0 ? '<p class="fv3-q-trust fv3-anim">Free test · Full build <strong><span data-offer-price>£17</span> one-off</strong> · No subscription</p>' : '') +
+      (step === 0 ? '<p class="fv3-q-trust fv3-anim">Free test · Full build <strong><span data-offer-price>£19</span> one-off</strong> · No subscription</p>' : '') +
       '<div class="fv3-options" role="radiogroup" aria-label="' + q.q.replace(/<br>/g, ' ') + '">';
     q.options.forEach(function (opt, i) {
       var sel = answers[q.key] === opt.v;
@@ -422,8 +422,8 @@
       (result === 'Recovery' ? '<div class="notice warn"><strong>Important:</strong> This isn’t a diagnosis. If pain keeps coming back, see a qualified professional before jumping again.</div>' : '') +
       previewHtml(result, fix) +
       '<section class="fv3-price"><p class="fv3-eyebrow">Unlock all 6 weeks</p>' +
-      '<p class="fv3-price-num" data-offer-price>£17</p>' +
-      '<p class="fv3-price-line" data-offer-line>£17 founding (standard £27) · one-off, no subscription</p>' +
+      '<p class="fv3-price-num" data-offer-price>£19</p>' +
+      '<p class="fv3-price-line" data-offer-line>£19 launch (standard £27) · one-off, no subscription</p>' +
       '<p><strong>14-day fit guarantee:</strong> if the plan doesn’t fit you, we rebuild it or refund you.</p>' +
       '<div class="field fv3-checkout-name"><label for="checkoutName">First name</label>' +
       '<input id="checkoutName" type="text" autocomplete="given-name" placeholder="Your name"></div>' +
@@ -435,7 +435,7 @@
         ? '<label class="fv3-parent-confirm"><input type="checkbox" id="resultParentConfirmBox"> ' +
           '<span><strong>Parent/guardian involved</strong><small>Under 18: a parent or guardian knows about this purchase and agrees to it.</small></span></label>'
         : '') +
-      '<button type="button" class="btn fv3-cta" id="unlockBtn">Unlock my 6-week build — £17</button>' +
+      '<button type="button" class="btn fv3-cta" id="unlockBtn">Unlock my 6-week build — £19</button>' +
       '<p class="fv3-checkout-note" id="checkoutNote" aria-live="polite"></p>' +
       '<p class="fv3-checkout-sub">One-off payment via Stripe · No subscription · Programme emailed after payment</p></section>' +
       '<section class="fv3-downsell">' +
@@ -459,7 +459,7 @@
       encodeURIComponent('VERT LAB parent page — my limiter is ' + result + '. Safety, structure, price and guarantee: ' + parentUrl(result)) + '">WhatsApp it</a></div></section>' +
       '</div>' +
       '<div class="fv3-stickybar"><button type="button" class="fv3-sticky-share share-parent-btn">Send to a parent</button>' +
-      '<button type="button" class="fv3-sticky-build" id="stickyUnlockBtn">Unlock mine · £17</button></div>';
+      '<button type="button" class="fv3-sticky-build" id="stickyUnlockBtn">Unlock mine · £19</button></div>';
     resultEl.hidden = false;
     document.body.classList.add('fv3-result-on');
     setChrome(1, 'Your result', false);

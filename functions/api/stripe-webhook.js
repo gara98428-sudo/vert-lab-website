@@ -85,7 +85,7 @@ export async function onRequestPost(context) {
     const programme = generateProgramme(inputs);
     const siteUrl = (env.SITE_URL || 'https://vertlab.co.uk').replace(/\/$/, '');
     const link = siteUrl + '/programme.html?data=' + encodeInputs(inputs);
-    const founding = md.offer === 'founding17';
+    const founding = (md.offer === 'launch19' || md.offer === 'founding17');
     const delivery = await sendEmail(env, {
       to: email,
       subject: 'Your VERT LAB 6-week custom build is here',

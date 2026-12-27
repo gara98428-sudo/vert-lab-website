@@ -128,7 +128,7 @@
     var sub = $('stickySub');
     if (sub) {
       sub.textContent = offer && offer.founding && offer.remaining !== null && offer.remaining !== undefined
-        ? 'Founding price · one-off'
+        ? 'Launch price · one-off'
         : 'One-off · no subscription';
     }
     return p;
