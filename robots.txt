@@ -6,4 +6,46 @@ Disallow: /success
 Disallow: /cancel
 Disallow: /taster
 
+# AI search crawlers: allowed so VERT LAB can be found and cited in AI answers.
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /admin
+Disallow: /programme
+Disallow: /success
+Disallow: /cancel
+Disallow: /taster
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /admin
+Disallow: /programme
+Disallow: /success
+Disallow: /cancel
+Disallow: /taster
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /admin
+Disallow: /programme
+Disallow: /success
+Disallow: /cancel
+Disallow: /taster
+
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /admin
+Disallow: /programme
+Disallow: /success
+Disallow: /cancel
+Disallow: /taster
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /admin
+Disallow: /programme
+Disallow: /success
+Disallow: /cancel
+Disallow: /taster
+
 Sitemap: https://vertlab.co.uk/sitemap.xml
